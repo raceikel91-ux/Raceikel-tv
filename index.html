@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Rasecarl TV">
-    <meta name="description" content="Rasecarl TV - Streaming estilo Magis TV / Xuper TV con canales en vivo, películas, EPG y panel de administración.">
+    <meta name="description" content="Rasecarl TV - Streaming estilo Magis TV / Xuper TV con canales en vivo, películas, EPG, auto-sync M3U y sincronización en tiempo real.">
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +31,7 @@
                     colors: {
                         tvbg: '#0b0b0e',
                         tvsurface: '#121218',
-                        tvcard: '#16161e',
+                        tvcard: '#171720',
                         tvorange: '#ff6a00',
                         tvgold: '#ffaa00',
                     }
@@ -42,6 +42,8 @@
 
     <!-- HLS.js for Live TV Streams -->
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+    <!-- Supabase JS v2 (Optional Realtime Sync) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         :root {
@@ -121,7 +123,7 @@
             animation: pulseGlow 3.2s ease-in-out infinite;
         }
 
-        /* Smooth gradient text & backgrounds */
+        /* Brand gradient utilities */
         .text-brand-gradient {
             background: linear-gradient(90deg, #ff6a00, #ffaa00);
             -webkit-background-clip: text;
@@ -136,7 +138,7 @@
 <body class="min-h-screen bg-tvbg text-slate-100 flex flex-col">
 
     <!-- ==================== HEADER / TOPBAR ==================== -->
-    <header class="sticky top-0 z-40 bg-tvbg/90 backdrop-blur-xl border-b border-white/10">
+    <header class="sticky top-0 z-40 bg-tvbg/92 backdrop-blur-xl border-b border-white/10">
         <div class="w-full max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
             <!-- Logo & Brand -->
             <div class="flex items-center gap-2.5 shrink-0">
@@ -152,6 +154,7 @@
                     </div>
                     <div class="flex items-center gap-2 text-[10px] text-slate-400">
                         <span id="dbStatusBadge" class="text-emerald-400 font-semibold">● DB (0)</span>
+                        <span id="autoSyncBadge" class="hidden md:inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300 font-semibold">Auto-Sync: Listo</span>
                         <span class="hidden sm:inline" id="liveClock">--:--</span>
                     </div>
                 </div>
@@ -170,7 +173,7 @@
                 </button>
             </nav>
 
-            <!-- Right Action Buttons -->
+            <!-- Right Action Buttons (Clean Public UI: No Import M3U or Clear DB here) -->
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <button id="installPwaBtn" onclick="installRasecarlPWA()" class="focusable flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-brand-gradient text-black text-xs font-extrabold shadow-lg shadow-orange-500/25 hover:brightness-110">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -185,7 +188,7 @@
             </div>
         </div>
 
-        <!-- Mobile / Tablet Quick Nav (Clean public UI) -->
+        <!-- Mobile / Tablet Quick Nav -->
         <div class="lg:hidden flex items-center gap-1.5 px-3 pb-2.5 overflow-x-auto no-scrollbar">
             <button id="navBtnEnvivoMob" onclick="switchSection('envivo')" class="focusable shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand-gradient text-black">
                 📺 En Vivo
@@ -203,7 +206,7 @@
     <main class="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-5 py-4 space-y-6">
 
         <!-- HERO BANNER (Magis TV / Xuper TV Style) -->
-        <section id="heroBanner" class="relative rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#1b120b] via-[#121218] to-[#0b0b0e] shadow-2xl">
+        <section id="heroBanner" class="relative rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#1d1209] via-[#121218] to-[#0b0b0e] shadow-2xl">
             <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-orange-600/20 blur-3xl pointer-events-none"></div>
             <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
 
@@ -211,14 +214,14 @@
                 <div class="max-w-2xl space-y-3">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="px-2.5 py-0.5 rounded-md bg-brand-gradient text-black text-[11px] font-black tracking-wider">4K ULTRA HD</span>
-                        <span class="px-2.5 py-0.5 rounded-md bg-white/10 border border-white/15 text-amber-300 text-[11px] font-bold">★ 9.4</span>
+                        <span class="px-2.5 py-0.5 rounded-md bg-white/10 border border-white/15 text-amber-300 text-[11px] font-bold">★ 9.5</span>
                         <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">● EN VIVO 24/7</span>
                     </div>
                     <h1 id="heroTitle" class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
                         Rasecarl TV <span class="text-brand-gradient">Android Edition</span>
                     </h1>
                     <p id="heroSynopsis" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Disfruta de canales en vivo, radio, películas y series con interfaz optimizada para control remoto (D-Pad), motor anti-bloqueos CORS, base de datos local persistente y panel de administrador.
+                        Disfruta de canales en vivo, películas M3U con caché inteligente de 24h, radio y series con interfaz optimizada para control remoto (D-Pad), motor anti-CORS y sincronización en tiempo real.
                     </p>
                     <div class="flex flex-wrap items-center gap-2.5 pt-1">
                         <button onclick="heroPlayNow()" class="focusable px-5 py-2.5 rounded-xl bg-brand-gradient text-black font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-orange-500/30 hover:brightness-110">
@@ -227,6 +230,30 @@
                         <button onclick="heroMoreInfo()" class="focusable px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs sm:text-sm flex items-center gap-2">
                             <span>ℹ</span> Más Info
                         </button>
+                    </div>
+                </div>
+
+                <!-- Right-side Quick Status / Stats Card -->
+                <div class="w-full lg:w-80 bg-black/45 border border-white/10 rounded-2xl p-4 space-y-3 backdrop-blur-md shrink-0">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-orange-400">Estado del Catálogo</span>
+                        <span id="heroSyncPill" class="px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-300 text-[10px] font-bold">
+                            Listo
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-white/5 border border-white/5 rounded-xl p-2.5">
+                            <div class="text-[10px] text-slate-400">Canales Activos</div>
+                            <div id="heroTotalChannels" class="text-lg font-black text-white">0</div>
+                        </div>
+                        <div class="bg-white/5 border border-white/5 rounded-xl p-2.5">
+                            <div class="text-[10px] text-slate-400">Películas / VOD</div>
+                            <div id="heroTotalMovies" class="text-lg font-black text-amber-300">0</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400">
+                        <span id="heroCacheAge" class="truncate">Caché 24h: verificando...</span>
+                        <span id="heroCloudIndicator" class="text-slate-400 font-semibold shrink-0">Local DB</span>
                     </div>
                 </div>
             </div>
@@ -391,7 +418,7 @@
                     <div class="w-9 h-9 rounded-xl bg-brand-gradient flex items-center justify-center text-black font-bold text-lg">🔐</div>
                     <div>
                         <h3 class="text-sm sm:text-base font-extrabold text-white leading-tight">Panel de Administrador</h3>
-                        <p id="syncStatusText" class="text-[11px] text-slate-400">IndexedDB activo • Sincronización cloud opcional</p>
+                        <p id="syncStatusText" class="text-[11px] text-slate-400">IndexedDB activo • Supabase Realtime opcional</p>
                     </div>
                 </div>
                 <button onclick="closeAdminModal()" class="focusable w-8 h-8 rounded-full bg-white/10 hover:bg-red-500 text-white flex items-center justify-center">✕</button>
@@ -401,7 +428,7 @@
             <div id="adminLockScreen" class="p-6 sm:p-10 flex flex-col items-center justify-center text-center">
                 <div class="w-16 h-16 rounded-2xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-3xl mb-4">🔑</div>
                 <h4 class="text-xl font-bold text-white mb-1">Acceso Restringido</h4>
-                <p class="text-xs text-slate-400 mb-5">Ingresa la clave de administrador para gestionar canales y películas.</p>
+                <p class="text-xs text-slate-400 mb-5">Ingresa la clave de administrador para gestionar canales, listas M3U y sincronización.</p>
                 <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-xs">
                     <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Clave PIN"
                         onkeydown="if(event.key==='Enter') unlockAdminPanel()"
@@ -418,28 +445,36 @@
                 <div class="flex items-center justify-between gap-2 px-5 py-3 border-b border-white/5 bg-tvsurface/70 shrink-0 overflow-x-auto no-scrollbar">
                     <div class="flex items-center gap-2">
                         <button id="adminTabChannelsBtn" onclick="switchAdminTab('channels')" class="focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-brand-gradient text-black">
-                            📡 Canales en Vivo
+                            📡 Canales & M3U
                         </button>
                         <button id="adminTabMoviesBtn" onclick="switchAdminTab('movies')" class="focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10">
                             🎬 Películas / Series
                         </button>
+                        <button id="adminTabCloudBtn" onclick="switchAdminTab('cloud')" class="focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10">
+                            ☁️ Realtime Sync
+                        </button>
                     </div>
                     <button onclick="confirmClearDatabase()" class="focusable shrink-0 px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-300 text-xs font-bold flex items-center gap-1.5">
-                        <span>🗑</span> Limpiar Base de Datos
+                        <span>🗑</span> Limpiar DB
                     </button>
                 </div>
 
                 <!-- Cuerpo con Scroll -->
                 <div class="flex-1 overflow-y-auto no-scrollbar p-4 sm:p-5 space-y-5">
-                    <!-- TAB 1: CANALES EN VIVO -->
+                    <!-- TAB 1: CANALES & M3U -->
                     <div id="adminTabChannels" class="space-y-5">
-                        <!-- Importar Lista M3U / M3U8 (Solo Admin) -->
+                        <!-- Importar Lista M3U / M3U8 -->
                         <div class="bg-black/30 border border-white/10 rounded-2xl p-4 space-y-3">
-                            <div class="flex items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
                                 <h4 class="text-sm font-extrabold text-white flex items-center gap-2">
                                     <span>📥</span> Importar Lista M3U / M3U8 (URL o Archivo)
                                 </h4>
-                                <span class="text-[10px] px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 font-bold">ANTI-CORS</span>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="autoSyncMoviesM3U(true)" class="focusable px-2.5 py-1 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-orange-300 text-[10px] font-bold">
+                                        🔄 Forzar Sync Movies (24h)
+                                    </button>
+                                    <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">5-TIER ANTI-CORS</span>
+                                </div>
                             </div>
 
                             <!-- Listas Predeterminadas (1 Clic) -->
@@ -449,7 +484,7 @@
                             </div>
 
                             <div class="flex flex-col sm:flex-row gap-2">
-                                <input id="m3uUrlInput" type="url" placeholder="https://ejemplo.com/lista.m3u"
+                                <input id="m3uUrlInput" type="url" placeholder="https://iptv-org.github.io/iptv/categories/movies.m3u"
                                     class="focusable flex-1 min-w-0 bg-black/50 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500">
                                 <button onclick="importM3UFromUrl()" class="focusable shrink-0 px-4 py-2 rounded-xl bg-brand-gradient text-black font-extrabold text-xs hover:brightness-110">
                                     Cargar URL
@@ -479,6 +514,7 @@
                             <div class="flex flex-col sm:flex-row sm:items-center gap-2">
                                 <label class="text-[11px] text-slate-300 font-semibold shrink-0">Categoría por defecto:</label>
                                 <select id="bulkDefaultCategory" onchange="updateBulkChannelPreview()" class="focusable bg-black/50 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white">
+                                    <option value="Movies">Movies</option>
                                     <option value="General">General</option>
                                     <option value="Cine">Cine</option>
                                     <option value="Deportes">Deportes</option>
@@ -491,9 +527,12 @@
                                     <option value="Infantil">Infantil</option>
                                 </select>
                             </div>
-                            <textarea id="bulkChannelsTextarea" rows="5" oninput="updateBulkChannelPreview()"
-                                placeholder="#EXTINF:-1 tvg-logo=&quot;https://...&quot; group-title=&quot;Deportes&quot;,Mi Canal HD&#10;https://ejemplo.com/stream.m3u8&#10;&#10;O formato simple:&#10;Canal Cine 1 | Cine | https://ejemplo.com/cine.m3u8"
+                            <textarea id="bulkChannelsTextarea" rows="4" oninput="updateBulkChannelPreview()"
+                                placeholder="#EXTINF:-1 tvg-logo=&quot;https://...&quot; group-title=&quot;Movies&quot;,Película HD&#10;https://ejemplo.com/stream.m3u8&#10;&#10;O formato simple:&#10;Canal Cine 1 | Cine | https://ejemplo.com/cine.m3u8"
                                 class="focusable w-full bg-black/50 border border-white/15 rounded-xl p-3 text-xs text-white placeholder-slate-500 font-mono leading-relaxed"></textarea>
+                            <div id="bulkChannelPreviewBox" class="text-[11px] text-slate-400 bg-black/30 rounded-xl px-3 py-2 border border-white/5">
+                                Vista previa: escribe o pega códigos para ver los primeros elementos detectados.
+                            </div>
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <button onclick="document.getElementById('bulkChannelsTextarea').value=''; updateBulkChannelPreview();" class="focusable px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-slate-300 font-semibold">
                                     Limpiar cuadro
@@ -510,6 +549,7 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <input id="admChName" type="text" placeholder="Nombre del canal" class="focusable bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
                                 <select id="admChCategory" class="focusable bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+                                    <option value="Movies">Movies</option>
                                     <option value="Cine">Cine</option>
                                     <option value="Deportes">Deportes</option>
                                     <option value="Noticias">Noticias</option>
@@ -554,9 +594,12 @@
                                     0 títulos detectados
                                 </span>
                             </div>
-                            <textarea id="bulkMoviesTextarea" rows="5" oninput="updateBulkMoviePreview()"
+                            <textarea id="bulkMoviesTextarea" rows="4" oninput="updateBulkMoviePreview()"
                                 placeholder="Mi Película | Acción | 2026 | https://ejemplo.com/video.mp4 | https://ejemplo.com/portada.jpg | Sinopsis breve"
                                 class="focusable w-full bg-black/50 border border-white/15 rounded-xl p-3 text-xs text-white placeholder-slate-500 font-mono leading-relaxed"></textarea>
+                            <div id="bulkMoviePreviewBox" class="text-[11px] text-slate-400 bg-black/30 rounded-xl px-3 py-2 border border-white/5">
+                                Vista previa: escribe o pega títulos para ver los primeros detectados.
+                            </div>
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <button onclick="document.getElementById('bulkMoviesTextarea').value=''; updateBulkMoviePreview();" class="focusable px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-slate-300 font-semibold">
                                     Limpiar cuadro
@@ -592,6 +635,61 @@
                             <div id="adminMoviesList" class="max-h-56 overflow-y-auto no-scrollbar space-y-1.5"></div>
                         </div>
                     </div>
+
+                    <!-- TAB 3: SUPABASE REALTIME SYNC -->
+                    <div id="adminTabCloud" class="hidden space-y-4">
+                        <div class="bg-black/30 border border-white/10 rounded-2xl p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h4 class="text-sm font-extrabold text-white">☁️ Sincronización Global (Supabase Realtime)</h4>
+                                    <p class="text-[11px] text-slate-400">
+                                        Guarda tus credenciales en este navegador para publicar cambios a todos los dispositivos conectados.
+                                    </p>
+                                </div>
+                                <span id="cloudConnectionPill" class="px-2.5 py-1 rounded-full bg-white/10 text-slate-300 text-[10px] font-bold">
+                                    Desconectado
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input id="sbUrlInput" type="url" placeholder="https://TU_PROYECTO.supabase.co" class="focusable bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+                                <input id="sbKeyInput" type="password" placeholder="SUPABASE_ANON_KEY" class="focusable bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="saveAndConnectSupabase()" class="focusable px-4 py-2 rounded-xl bg-brand-gradient text-black font-extrabold text-xs">
+                                    Conectar y Escuchar Realtime
+                                </button>
+                                <button onclick="publishCatalogToCloudNow()" class="focusable px-4 py-2 rounded-xl bg-white/10 hover:bg-orange-500 hover:text-black text-white font-bold text-xs">
+                                    Publicar Catálogo Ahora a Todos
+                                </button>
+                                <button onclick="disconnectSupabase()" class="focusable px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-300 font-bold text-xs">
+                                    Desconectar
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- SQL Snippet for Supabase -->
+                        <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-orange-300">SQL para crear la tabla en Supabase</span>
+                                <button onclick="copySupabaseSql()" class="focusable px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white">
+                                    Copiar SQL
+                                </button>
+                            </div>
+                            <pre id="supabaseSqlCode" class="text-[10px] text-slate-300 bg-black/60 p-3 rounded-xl overflow-x-auto font-mono leading-relaxed">create table if not exists public.rasecarl_catalog (
+  id text primary key,
+  channels jsonb not null default '[]'::jsonb,
+  movies jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.rasecarl_catalog enable row level security;
+create policy "public_read_catalog" on public.rasecarl_catalog for select using (true);
+create policy "public_write_catalog" on public.rasecarl_catalog for insert with check (true);
+create policy "public_update_catalog" on public.rasecarl_catalog for update using (true);
+alter publication supabase_realtime add table public.rasecarl_catalog;</pre>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -606,7 +704,7 @@
             </div>
             <div class="p-5 space-y-4">
                 <div class="flex items-center gap-2 text-xs">
-                    <span id="detailModalGenre" class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 font-bold">Estreno</span>
+                    <span id="detailModalGenre" class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 font-bold">Movies</span>
                     <span id="detailModalYear" class="px-2 py-0.5 rounded bg-white/10 text-slate-300 font-semibold">2026</span>
                     <span id="detailModalRating" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">★ 9.0</span>
                 </div>
@@ -650,22 +748,20 @@
         const DB_NAME = 'RasecarlTV_DB';
         const DB_VERSION = 1;
         const FETCH_TIMEOUT_MS = 9000;
+        const MOVIES_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+        const MAX_CLOUD_CHANNELS = 1200; // Keep Realtime payloads fast & reliable
+        const SB_STORAGE_KEY = 'rasecarl_supabase_cfg_v1';
 
-        // Public legal M3U/M3U8 preset playlists available in the Admin Panel
+        const DEFAULT_AUTO_M3U_URL = 'https://iptv-org.github.io/iptv/categories/movies.m3u';
+
         const PRESET_M3U_LISTS = [
+            { name: 'IPTV-org Movies', url: DEFAULT_AUTO_M3U_URL, icon: '🎬' },
             { name: 'TDTChannels TV España', url: 'https://www.tdtchannels.com/lists/tv.m3u8', icon: '🇪🇸' },
             { name: 'TDTChannels Radio', url: 'https://www.tdtchannels.com/lists/radio.m3u8', icon: '📻' },
             { name: 'IPTV-org Español', url: 'https://iptv-org.github.io/iptv/languages/spa.m3u', icon: '🌎' },
             { name: 'IPTV-org Venezuela', url: 'https://iptv-org.github.io/iptv/countries/ve.m3u', icon: '🇻🇪' }
         ];
 
-        // Optional Cloud Sync Hook (compatible with Supabase Realtime or custom backend)
-        // Example implementation:
-        // window.RasecarlCloudSync = {
-        //   async loadCatalog() { return { channels: [], movies: [] }; },
-        //   async saveCatalog({ channels, movies }) {},
-        //   subscribe(onRemoteUpdate) {}
-        // };
         window.RasecarlCloudSync = window.RasecarlCloudSync || null;
 
         let dbInstance = null;
@@ -679,122 +775,38 @@
         let currentPlayingItem = null;
         let currentDetailItem = null;
         let toastTimer = null;
+        let isAutoSyncRunning = false;
+        let lastMoviesSyncAt = 0;
+        let supabaseChannelSub = null;
+        let isApplyingRemoteUpdate = false;
 
         const DEFAULT_CHANNELS = [
-            {
-                id: 1,
-                num: '0001',
-                name: 'Rasecarl Test HD (HLS)',
-                category: 'Entretenimiento',
-                logo: '',
-                program: 'Transmisión de prueba HLS',
-                nextProgram: 'Señal continua 24/7',
-                timeSlot: '24/7',
-                progress: 60,
-                url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
-            },
-            {
-                id: 2,
-                num: '0002',
-                name: 'Rasecarl Cine Demo',
-                category: 'Cine',
-                logo: '',
-                program: 'Bloque de Cine Clásico',
-                nextProgram: 'Estreno Nocturno',
-                timeSlot: '20:00 - 22:00',
-                progress: 45,
-                url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8'
-            },
-            {
-                id: 3,
-                num: '0003',
-                name: 'Rasecarl Deportes Live',
-                category: 'Deportes',
-                logo: '',
-                program: 'Resumen Deportivo Internacional',
-                nextProgram: 'Debate Deportivo',
-                timeSlot: '19:00 - 21:00',
-                progress: 70,
-                url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
-            },
-            {
-                id: 4,
-                num: '0004',
-                name: 'Rasecarl Noticias 24',
-                category: 'Noticias',
-                logo: '',
-                program: 'Edición Central en Vivo',
-                nextProgram: 'Análisis Global',
-                timeSlot: '24/7',
-                progress: 50,
-                url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8'
-            }
+            { id: 1, num: '0001', name: 'Rasecarl Movies HD (HLS)', category: 'Movies', logo: '', program: 'Estreno Continua 24/7', nextProgram: 'Cartelera Internacional', timeSlot: '24/7', progress: 60, url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' },
+            { id: 2, num: '0002', name: 'Rasecarl Cine Demo', category: 'Cine', logo: '', program: 'Bloque de Cine Clásico', nextProgram: 'Estreno Nocturno', timeSlot: '20:00 - 22:00', progress: 45, url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8' },
+            { id: 3, num: '0003', name: 'Rasecarl Deportes Live', category: 'Deportes', logo: '', program: 'Resumen Deportivo Internacional', nextProgram: 'Debate Deportivo', timeSlot: '19:00 - 21:00', progress: 70, url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' },
+            { id: 4, num: '0004', name: 'Rasecarl Kids & Familia', category: 'Infantil', logo: '', program: 'Animación Familiar', nextProgram: 'Aventuras en Casa', timeSlot: '24/7', progress: 50, url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8' }
         ];
 
         const DEFAULT_MOVIES = [
-            {
-                id: 'mv_1',
-                title: 'Horizonte Digital',
-                year: '2026',
-                rating: '9.2',
-                duration: '2h 08m',
-                genre: 'Ciencia Ficción',
-                url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
-                poster: '',
-                gradient: 'from-orange-900 via-amber-900 to-slate-900',
-                synopsis: 'Una transmisión global conecta millones de pantallas en una aventura llena de acción y tecnología.'
-            },
-            {
-                id: 'mv_2',
-                title: 'Ruta Extrema',
-                year: '2025',
-                rating: '8.8',
-                duration: '1h 54m',
-                genre: 'Acción',
-                url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8',
-                poster: '',
-                gradient: 'from-red-950 via-orange-900 to-zinc-900',
-                synopsis: 'Velocidad, adrenalina y decisiones al límite en una carrera contra el reloj.'
-            },
-            {
-                id: 'mv_3',
-                title: 'Crónicas del Espacio',
-                year: '2026',
-                rating: '9.0',
-                duration: '2h 15m',
-                genre: 'Aventura',
-                url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
-                poster: '',
-                gradient: 'from-indigo-950 via-slate-900 to-orange-950',
-                synopsis: 'Un equipo de exploradores descubre una señal desconocida más allá de la órbita exterior.'
-            },
-            {
-                id: 'mv_4',
-                title: 'Noches de Neón',
-                year: '2025',
-                rating: '8.6',
-                duration: '1h 48m',
-                genre: 'Drama',
-                url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8',
-                poster: '',
-                gradient: 'from-purple-950 via-zinc-900 to-amber-950',
-                synopsis: 'Historias entrelazadas bajo las luces de una metrópolis que nunca duerme.'
-            }
+            { id: 'mv_1', title: 'Horizonte Digital', year: '2026', rating: '9.2', duration: '2h 08m', genre: 'Movies', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', poster: '', gradient: 'from-orange-900 via-amber-900 to-slate-900', synopsis: 'Una transmisión global conecta millones de pantallas en una aventura llena de acción y tecnología.' },
+            { id: 'mv_2', title: 'Ruta Extrema', year: '2025', rating: '8.8', duration: '1h 54m', genre: 'Acción', url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8', poster: '', gradient: 'from-red-950 via-orange-900 to-zinc-900', synopsis: 'Velocidad, adrenalina y decisiones al límite en una carrera contra el reloj.' },
+            { id: 'mv_3', title: 'Crónicas del Espacio', year: '2026', rating: '9.0', duration: '2h 15m', genre: 'Aventura', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', poster: '', gradient: 'from-indigo-950 via-slate-900 to-orange-950', synopsis: 'Un equipo de exploradores descubre una señal desconocida más allá de la órbita exterior.' },
+            { id: 'mv_4', title: 'Noches de Neón', year: '2025', rating: '8.6', duration: '1h 48m', genre: 'Drama', url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8', poster: '', gradient: 'from-purple-950 via-zinc-900 to-amber-950', synopsis: 'Historias entrelazadas bajo las luces de una metrópolis que nunca duerme.' }
         ];
 
-        let allChannels = [...DEFAULT_CHANNELS];
-        let filteredChannels = [...DEFAULT_CHANNELS];
-        let movies = [...DEFAULT_MOVIES];
-        let favorites = [];
+        const state = {
+            channels: [...DEFAULT_CHANNELS],
+            movies: [...DEFAULT_MOVIES],
+            favorites: [],
+            filteredChannels: [...DEFAULT_CHANNELS]
+        };
 
         /* =====================================================================
          * 2. INDEXEDDB PERSISTENCE ("RasecarlTV_DB")
          * ===================================================================== */
         function openIndexedDB() {
             return new Promise((resolve, reject) => {
-                if (!window.indexedDB) {
-                    return reject(new Error('IndexedDB no soportado'));
-                }
+                if (!window.indexedDB) return reject(new Error('IndexedDB no soportado'));
                 const request = indexedDB.open(DB_NAME, DB_VERSION);
                 request.onupgradeneeded = (e) => {
                     const db = e.target.result;
@@ -842,9 +854,39 @@
             }
         }
 
+        function updateCacheAgeLabel() {
+            const el = document.getElementById('heroCacheAge');
+            if (!el) return;
+            if (!lastMoviesSyncAt) {
+                el.textContent = 'Caché 24h: sin sincronizar';
+                return;
+            }
+            const ageHours = ((Date.now() - lastMoviesSyncAt) / (1000 * 60 * 60)).toFixed(1);
+            el.textContent = `Caché 24h: hace ${ageHours}h`;
+        }
+
         function updateDBStatusBadge() {
             const el = document.getElementById('dbStatusBadge');
-            if (el) el.textContent = `● DB (${allChannels.length})`;
+            if (el) el.textContent = `● DB (${state.channels.length})`;
+            const heroCh = document.getElementById('heroTotalChannels');
+            if (heroCh) heroCh.textContent = String(state.channels.length);
+            const heroMv = document.getElementById('heroTotalMovies');
+            if (heroMv) heroMv.textContent = String(state.movies.length);
+            updateCacheAgeLabel();
+        }
+
+        function setAutoSyncStatus(label, tone = 'orange') {
+            const badge = document.getElementById('autoSyncBadge');
+            const pill = document.getElementById('heroSyncPill');
+            if (badge) badge.textContent = `Auto-Sync: ${label}`;
+            if (pill) {
+                pill.textContent = label;
+                pill.className = tone === 'green'
+                    ? 'px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold'
+                    : tone === 'red'
+                        ? 'px-2 py-0.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-300 text-[10px] font-bold'
+                        : 'px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-300 text-[10px] font-bold';
+            }
         }
 
         function confirmClearDatabase() {
@@ -860,16 +902,18 @@
         }
 
         async function executeClearDatabase() {
-            allChannels = [...DEFAULT_CHANNELS];
-            movies = [...DEFAULT_MOVIES];
-            favorites = [];
+            state.channels = [...DEFAULT_CHANNELS];
+            state.movies = [...DEFAULT_MOVIES];
+            state.favorites = [];
+            lastMoviesSyncAt = 0;
             activeCategory = 'Todos';
             currentPage = 1;
-            await persistCatalog();
-            await saveToDB('favorites', favorites);
+            await saveToDB('lastMoviesSyncAt', 0);
+            await saveToDB('favorites', state.favorites);
+            await persistCatalog(false);
             closeConfirmClearModal();
             refreshUI();
-            if (allChannels.length) selectChannelById(allChannels[0].id);
+            if (state.channels.length) selectChannelById(state.channels[0].id);
             showToast('🗑 Base de datos reiniciada a valores iniciales');
         }
 
@@ -914,9 +958,7 @@
                 try {
                     deferredPrompt.prompt();
                     const { outcome } = await deferredPrompt.userChoice;
-                    if (outcome === 'accepted') {
-                        showToast('✅ Rasecarl TV instalada en tu dispositivo');
-                    }
+                    if (outcome === 'accepted') showToast('✅ Rasecarl TV instalada en tu dispositivo');
                     deferredPrompt = null;
                 } catch (err) {
                     showToast('Para instalar: menú del navegador → "Añadir a pantalla de inicio"');
@@ -936,9 +978,7 @@
             msgEl.textContent = message;
             container.classList.remove('hidden');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                container.classList.add('hidden');
-            }, 3800);
+            toastTimer = setTimeout(() => container.classList.add('hidden'), 3800);
         }
 
         function updateClock() {
@@ -988,7 +1028,7 @@
         function renderCategoryFilters() {
             const container = document.getElementById('categoryFilters');
             if (!container) return;
-            const cats = ['Todos', ...Array.from(new Set(allChannels.map(c => c.category || 'General')))];
+            const cats = ['Todos', ...Array.from(new Set(state.channels.map(c => c.category || 'General')))];
             container.innerHTML = '';
             cats.forEach(cat => {
                 const btn = document.createElement('button');
@@ -1014,7 +1054,7 @@
 
         function applyFilters() {
             const query = (document.getElementById('channelSearchInput').value || '').trim().toLowerCase();
-            filteredChannels = allChannels.filter(ch => {
+            state.filteredChannels = state.channels.filter(ch => {
                 const matchCat = activeCategory === 'Todos' || (ch.category || 'General') === activeCategory;
                 const matchQuery = !query ||
                     (ch.name || '').toLowerCase().includes(query) ||
@@ -1023,7 +1063,7 @@
                 return matchCat && matchQuery;
             });
             const badge = document.getElementById('filteredCountBadge');
-            if (badge) badge.textContent = `${filteredChannels.length} canales`;
+            if (badge) badge.textContent = `${state.filteredChannels.length} canales`;
             renderChannelList();
         }
 
@@ -1032,10 +1072,10 @@
             if (!container) return;
             container.innerHTML = '';
 
-            const totalPages = Math.max(1, Math.ceil(filteredChannels.length / PAGE_SIZE));
+            const totalPages = Math.max(1, Math.ceil(state.filteredChannels.length / PAGE_SIZE));
             if (currentPage > totalPages) currentPage = totalPages;
             const start = (currentPage - 1) * PAGE_SIZE;
-            const pageItems = filteredChannels.slice(start, start + PAGE_SIZE);
+            const pageItems = state.filteredChannels.slice(start, start + PAGE_SIZE);
 
             document.getElementById('pageIndicator').textContent = `Página ${currentPage} / ${totalPages}`;
             document.getElementById('prevPageBtn').disabled = currentPage <= 1;
@@ -1048,7 +1088,7 @@
 
             pageItems.forEach(ch => {
                 const isSelected = ch.id === currentChannelId;
-                const isFav = favorites.includes(ch.id);
+                const isFav = state.favorites.includes(ch.id);
                 const row = document.createElement('button');
                 row.type = 'button';
                 row.className = `focusable w-full text-left flex items-center gap-3 p-2.5 rounded-2xl border transition ${
@@ -1083,7 +1123,7 @@
         }
 
         function changePage(delta) {
-            const totalPages = Math.max(1, Math.ceil(filteredChannels.length / PAGE_SIZE));
+            const totalPages = Math.max(1, Math.ceil(state.filteredChannels.length / PAGE_SIZE));
             const next = currentPage + delta;
             if (next >= 1 && next <= totalPages) {
                 currentPage = next;
@@ -1093,7 +1133,7 @@
         }
 
         function selectChannelById(id) {
-            const ch = allChannels.find(c => c.id === id);
+            const ch = state.channels.find(c => c.id === id);
             if (!ch) return;
             currentChannelId = ch.id;
             switchSection('envivo');
@@ -1103,16 +1143,13 @@
         }
 
         function retryCurrentChannel() {
-            if (currentPlayingItem) {
-                loadChannel(currentPlayingItem);
-            } else if (allChannels.length) {
-                selectChannelById(allChannels[0].id);
-            }
+            if (currentPlayingItem) loadChannel(currentPlayingItem);
+            else if (state.channels.length) selectChannelById(state.channels[0].id);
         }
 
         function changeChannelOffset(offset) {
-            if (!allChannels.length) return;
-            const list = filteredChannels.length ? filteredChannels : allChannels;
+            if (!state.channels.length) return;
+            const list = state.filteredChannels.length ? state.filteredChannels : state.channels;
             const idx = list.findIndex(c => c.id === currentChannelId);
             const nextIdx = idx === -1 ? 0 : (idx + offset + list.length) % list.length;
             selectChannelById(list[nextIdx].id);
@@ -1120,15 +1157,15 @@
 
         async function toggleCurrentFavorite() {
             if (currentChannelId === null) return;
-            const idx = favorites.indexOf(currentChannelId);
+            const idx = state.favorites.indexOf(currentChannelId);
             if (idx === -1) {
-                favorites.push(currentChannelId);
+                state.favorites.push(currentChannelId);
                 showToast('⭐ Canal añadido a Favoritos');
             } else {
-                favorites.splice(idx, 1);
+                state.favorites.splice(idx, 1);
                 showToast('Canal quitado de Favoritos');
             }
-            await saveToDB('favorites', favorites);
+            await saveToDB('favorites', state.favorites);
             updateFavoriteButtonUI();
             renderChannelList();
             renderFavorites();
@@ -1137,7 +1174,7 @@
         function updateFavoriteButtonUI() {
             const btn = document.getElementById('favCurrentBtn');
             if (!btn) return;
-            const isFav = favorites.includes(currentChannelId);
+            const isFav = state.favorites.includes(currentChannelId);
             btn.textContent = isFav ? '★ Favorito' : '☆ Favorito';
             btn.className = isFav
                 ? 'focusable px-3 py-1.5 rounded-xl bg-amber-500 text-black text-xs font-extrabold'
@@ -1148,7 +1185,7 @@
             const grid = document.getElementById('favoritesGrid');
             const badge = document.getElementById('favoritesCountBadge');
             if (!grid) return;
-            const favChannels = allChannels.filter(c => favorites.includes(c.id));
+            const favChannels = state.channels.filter(c => state.favorites.includes(c.id));
             if (badge) badge.textContent = `${favChannels.length} favoritos`;
             grid.innerHTML = '';
 
@@ -1180,10 +1217,10 @@
             const grid = document.getElementById('moviesGrid');
             const badge = document.getElementById('moviesCountBadge');
             if (!grid) return;
-            if (badge) badge.textContent = `${movies.length} títulos`;
+            if (badge) badge.textContent = `${state.movies.length} títulos`;
             grid.innerHTML = '';
 
-            movies.forEach(mv => {
+            state.movies.forEach(mv => {
                 const card = document.createElement('button');
                 card.type = 'button';
                 card.className = 'focusable text-left group relative rounded-2xl overflow-hidden bg-tvcard border border-white/10 flex flex-col';
@@ -1191,9 +1228,7 @@
 
                 const posterHtml = mv.poster
                     ? `<img src="${escapeHtml(mv.poster)}" onerror="this.style.display='none'" class="w-full h-48 object-cover group-hover:scale-105 transition duration-300">`
-                    : `<div class="w-full h-48 bg-gradient-to-br ${escapeHtml(mv.gradient || 'from-orange-900 via-amber-900 to-slate-900')} flex items-center justify-center p-4 text-center">
-                            <span class="text-3xl opacity-80">🎬</span>
-                       </div>`;
+                    : `<div class="w-full h-48 bg-gradient-to-br ${escapeHtml(mv.gradient || 'from-orange-900 via-amber-900 to-slate-900')} flex items-center justify-center p-4 text-center"><span class="text-3xl opacity-80">🎬</span></div>`;
 
                 card.innerHTML = `
                     <div class="relative overflow-hidden">
@@ -1203,7 +1238,7 @@
                     <div class="p-3 space-y-1">
                         <h4 class="text-xs font-extrabold text-white truncate">${escapeHtml(mv.title)}</h4>
                         <div class="flex items-center justify-between text-[10px] text-slate-400">
-                            <span class="truncate">${escapeHtml(mv.genre || 'Estreno')}</span>
+                            <span class="truncate">${escapeHtml(mv.genre || 'Movies')}</span>
                             <span>${escapeHtml(mv.year || '2026')}</span>
                         </div>
                     </div>
@@ -1215,7 +1250,7 @@
         function openDetailModal(item) {
             currentDetailItem = item;
             document.getElementById('detailModalTitle').textContent = item.title || 'Detalle';
-            document.getElementById('detailModalGenre').textContent = item.genre || 'Estreno';
+            document.getElementById('detailModalGenre').textContent = item.genre || 'Movies';
             document.getElementById('detailModalYear').textContent = item.year || '2026';
             document.getElementById('detailModalRating').textContent = `★ ${item.rating || '9.0'}`;
             document.getElementById('detailModalSynopsis').textContent = item.synopsis || 'Disponible ahora en Rasecarl TV.';
@@ -1238,7 +1273,7 @@
                 id: 'vod_' + Date.now(),
                 num: 'VOD',
                 name: currentDetailItem.title,
-                category: currentDetailItem.genre || 'Película',
+                category: currentDetailItem.genre || 'Movies',
                 program: currentDetailItem.synopsis || 'Reproduciendo contenido',
                 nextProgram: 'Película bajo demanda',
                 timeSlot: currentDetailItem.duration || 'HD',
@@ -1248,17 +1283,12 @@
         }
 
         function heroPlayNow() {
-            if (allChannels.length) {
-                selectChannelById(allChannels[0].id);
-            }
+            if (state.channels.length) selectChannelById(state.channels[0].id);
         }
 
         function heroMoreInfo() {
-            if (movies.length) {
-                openDetailModal(movies[0]);
-            } else {
-                showToast('Rasecarl TV: interfaz Android TV con M3U anti-CORS, IndexedDB y Panel Admin.');
-            }
+            if (state.movies.length) openDetailModal(state.movies[0]);
+            else showToast('Rasecarl TV: interfaz Android TV con auto-sync M3U, anti-CORS, IndexedDB y Supabase Realtime.');
         }
 
         /* =====================================================================
@@ -1271,6 +1301,7 @@
             const fallbackTitle = document.getElementById('fallbackTitle');
             const fallbackSub = document.getElementById('fallbackSubtitle');
             const fallbackBadge = document.getElementById('fallbackBadge');
+            const statusBadge = document.getElementById('playerStatusBadge');
 
             document.getElementById('playerChannelNum').textContent = ch.num || 'LIVE';
             document.getElementById('playerChannelName').textContent = ch.name || 'Canal en Vivo';
@@ -1279,11 +1310,8 @@
             document.getElementById('epgTimeSlot').textContent = ch.timeSlot || '24/7';
             document.getElementById('epgProgressBar').style.width = `${Number(ch.progress) || 55}%`;
 
-            // Clean up previous HLS instance & listeners
             if (hlsInstance) {
-                try {
-                    hlsInstance.destroy();
-                } catch (e) {}
+                try { hlsInstance.destroy(); } catch (e) {}
                 hlsInstance = null;
             }
             video.onerror = null;
@@ -1301,13 +1329,20 @@
             const isHls = urlLower.includes('.m3u8');
             const isAudio = urlLower.includes('.mp3') || urlLower.includes('.aac') || urlLower.includes('/radio');
 
-            // Initial connecting state
             fallback.classList.add('hidden');
             fallbackTitle.textContent = ch.name;
             fallbackSub.textContent = 'Conectando con la señal en vivo...';
             fallbackBadge.textContent = isAudio ? 'RADIO EN VIVO' : 'CARGANDO STREAM...';
+            if (statusBadge) {
+                statusBadge.textContent = '● CARGANDO';
+                statusBadge.className = 'px-2.5 py-0.5 rounded-full bg-amber-600/90 text-black text-[10px] font-extrabold tracking-wider shrink-0';
+            }
 
             video.onplaying = () => {
+                if (statusBadge) {
+                    statusBadge.textContent = isAudio ? '● RADIO' : '● EN VIVO';
+                    statusBadge.className = 'px-2.5 py-0.5 rounded-full bg-red-600/90 text-white text-[10px] font-extrabold tracking-wider shrink-0';
+                }
                 if (!isAudio) {
                     fallback.classList.add('hidden');
                 } else {
@@ -1322,26 +1357,18 @@
                 let networkRetries = 0;
                 let mediaRetries = 0;
 
-                hlsInstance = new Hls({
-                    enableWorker: true,
-                    lowLatencyMode: true,
-                    maxBufferLength: 30
-                });
+                hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true, maxBufferLength: 30 });
                 hlsInstance.loadSource(ch.url);
                 hlsInstance.attachMedia(video);
 
                 hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
-                    video.play().catch(() => {
-                        showFallback(ch.name, 'Pulsa Play/Pausa para iniciar la reproducción.');
-                    });
+                    video.play().catch(() => showFallback(ch.name, 'Pulsa Play/Pausa para iniciar la reproducción.'));
                 });
 
                 hlsInstance.on(Hls.Events.ERROR, (event, data) => {
                     if (!data || !data.fatal) return;
-
                     if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRetries < 2) {
                         networkRetries++;
-                        showToast(`Reconectando señal (${networkRetries}/2)...`);
                         hlsInstance.startLoad();
                         return;
                     }
@@ -1350,8 +1377,6 @@
                         hlsInstance.recoverMediaError();
                         return;
                     }
-
-                    // Fallback to native HTML5 video if supported (Safari / Smart TV)
                     if (video.canPlayType('application/vnd.apple.mpegurl')) {
                         try { hlsInstance.destroy(); } catch (e) {}
                         hlsInstance = null;
@@ -1360,26 +1385,25 @@
                         video.play().catch(() => showFallback(ch.name, 'Pulsa Play/Pausa o Reintentar.'));
                         return;
                     }
-
                     showFallback(ch.name, 'Señal no disponible o bloqueada por CORS/geobloqueo en el navegador.');
                 });
             } else {
-                // Direct playback for MP4, MP3, AAC, Radio, or native HLS
                 video.src = ch.url;
-                video.onerror = () => {
-                    showFallback(ch.name, 'No se pudo reproducir el enlace (posible CORS, formato no soportado o enlace caído).');
-                };
-                video.play().catch(() => {
-                    showFallback(ch.name, 'Pulsa Play/Pausa para iniciar la reproducción.');
-                });
+                video.onerror = () => showFallback(ch.name, 'No se pudo reproducir el enlace (posible CORS, formato no soportado o enlace caído).');
+                video.play().catch(() => showFallback(ch.name, 'Pulsa Play/Pausa para iniciar la reproducción.'));
             }
         }
 
         function showFallback(title, subtitle) {
             const fallback = document.getElementById('playerFallback');
+            const statusBadge = document.getElementById('playerStatusBadge');
             document.getElementById('fallbackTitle').textContent = title || 'Rasecarl TV';
             document.getElementById('fallbackSubtitle').textContent = subtitle || 'Señal en espera.';
             document.getElementById('fallbackBadge').textContent = 'RESPALDO ACTIVO • RASECARL TV';
+            if (statusBadge) {
+                statusBadge.textContent = '○ SIN SEÑAL';
+                statusBadge.className = 'px-2.5 py-0.5 rounded-full bg-white/15 text-slate-200 text-[10px] font-extrabold tracking-wider shrink-0';
+            }
             fallback.classList.remove('hidden');
         }
 
@@ -1403,20 +1427,16 @@
         function toggleFullscreen() {
             const container = document.getElementById('playerContainer');
             if (!container) return;
-
             if (container.classList.contains('css-fullscreen')) {
                 container.classList.remove('css-fullscreen');
                 return;
             }
-
             try {
                 if (document.fullscreenElement) {
                     document.exitFullscreen().catch(() => {});
                 } else if (container.requestFullscreen) {
                     const p = container.requestFullscreen();
-                    if (p && typeof p.catch === 'function') {
-                        p.catch(() => container.classList.add('css-fullscreen'));
-                    }
+                    if (p && typeof p.catch === 'function') p.catch(() => container.classList.add('css-fullscreen'));
                 } else {
                     container.classList.add('css-fullscreen');
                 }
@@ -1426,7 +1446,7 @@
         }
 
         /* =====================================================================
-         * 8. ANTI-CORS M3U IMPORT (ADMIN)
+         * 8. 5-TIER ANTI-CORS M3U FETCHING & 24h TTL AUTO-SYNC
          * ===================================================================== */
         function renderPresetM3UButtons() {
             const container = document.getElementById('presetM3UContainer');
@@ -1456,7 +1476,7 @@
             }
         }
 
-        async function fetchTextWithCorsFallback(url) {
+        async function fetchTextWithCorsFallback(url, silent = false) {
             const encoded = encodeURIComponent(url);
             const attempts = [
                 { label: 'directo', target: url, jsonWrap: false },
@@ -1470,10 +1490,11 @@
             for (let i = 0; i < attempts.length; i++) {
                 const attempt = attempts[i];
                 try {
-                    showToast(i === 0 ? 'Conectando con la lista M3U...' : `Reintentando vía ${attempt.label} (${i}/${attempts.length - 1})...`);
+                    if (!silent) {
+                        showToast(i === 0 ? 'Conectando con la lista M3U...' : `Reintentando vía ${attempt.label} (${i}/${attempts.length - 1})...`);
+                    }
                     const res = await fetchWithTimeout(attempt.target);
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
                     let text = '';
                     if (attempt.jsonWrap) {
                         const data = await res.json();
@@ -1481,7 +1502,6 @@
                     } else {
                         text = await res.text();
                     }
-
                     if (!text || !text.trim()) throw new Error('Respuesta vacía');
                     return text;
                 } catch (err) {
@@ -1491,6 +1511,107 @@
             throw lastError || new Error('No se pudo cargar la URL desde ningún proxy');
         }
 
+        function compactChannel(ch, idx) {
+            return {
+                id: idx + 1,
+                num: String(idx + 1).padStart(4, '0'),
+                name: String(ch.name || `Canal ${idx + 1}`).slice(0, 90),
+                category: String(ch.category || 'General').slice(0, 40),
+                logo: ch.logo && /^https?:\/\//i.test(ch.logo) ? ch.logo.slice(0, 220) : '',
+                program: ch.program || `En vivo • ${ch.category || 'General'}`,
+                nextProgram: ch.nextProgram || 'Programación continua',
+                timeSlot: ch.timeSlot || '24/7',
+                progress: Number(ch.progress) || ((idx * 17) % 90 + 10),
+                url: String(ch.url || '').trim()
+            };
+        }
+
+        function mergeChannelsAndMovies(parsedItems, defaultCategory = 'Movies', replaceExisting = false) {
+            if (!Array.isArray(parsedItems) || !parsedItems.length) return 0;
+
+            const existingUrls = new Set(replaceExisting ? [] : state.channels.map(c => (c.url || '').trim()));
+            const baseList = replaceExisting ? [] : [...state.channels];
+            let addedCount = 0;
+
+            for (const item of parsedItems) {
+                const url = (item.url || '').trim();
+                if (!url || existingUrls.has(url)) continue;
+                existingUrls.add(url);
+                baseList.push(compactChannel({
+                    name: item.name,
+                    category: item.category || defaultCategory,
+                    logo: item.logo,
+                    url
+                }, baseList.length));
+                addedCount++;
+            }
+
+            state.channels = baseList;
+
+            const isStarterMovies = state.movies.length <= DEFAULT_MOVIES.length &&
+                state.movies.every(m => String(m.id).startsWith('mv_'));
+            if (isStarterMovies && parsedItems.length > 0) {
+                state.movies = parsedItems.slice(0, 36).map((item, idx) => ({
+                    id: 'm3u_mv_' + idx + '_' + Date.now().toString(36),
+                    title: String(item.name || `Película ${idx + 1}`).slice(0, 90),
+                    year: '2026',
+                    rating: '9.0',
+                    duration: 'HD',
+                    genre: String(item.category || defaultCategory).slice(0, 40),
+                    url: item.url,
+                    poster: item.logo && /^https?:\/\//i.test(item.logo) ? item.logo.slice(0, 220) : '',
+                    gradient: 'from-orange-900 via-amber-900 to-slate-900',
+                    synopsis: `Título sincronizado desde IPTV-org Movies (${item.category || defaultCategory}).`
+                }));
+            }
+
+            return addedCount;
+        }
+
+        async function autoSyncMoviesM3U(force = false) {
+            if (isAutoSyncRunning) return;
+            const isEmpty = !state.channels.length || (
+                state.channels.length === DEFAULT_CHANNELS.length &&
+                state.channels[0].name === DEFAULT_CHANNELS[0].name
+            );
+            const isExpired = !lastMoviesSyncAt || (Date.now() - lastMoviesSyncAt) > MOVIES_TTL_MS;
+
+            if (!force && !isEmpty && !isExpired) {
+                setAutoSyncStatus('Caché OK', 'green');
+                updateCacheAgeLabel();
+                return;
+            }
+
+            isAutoSyncRunning = true;
+            setAutoSyncStatus('Sincronizando...', 'orange');
+            if (force) showToast('🔄 Sincronizando IPTV-org Movies M3U...');
+
+            try {
+                const text = await fetchTextWithCorsFallback(DEFAULT_AUTO_M3U_URL, !force);
+                const parsed = parseBulkChannels(text, 'Movies');
+                if (!parsed.length) throw new Error('Lista M3U vacía');
+
+                const added = mergeChannelsAndMovies(parsed, 'Movies', false);
+                lastMoviesSyncAt = Date.now();
+                await saveToDB('lastMoviesSyncAt', lastMoviesSyncAt);
+                await persistCatalog(false);
+                refreshUI();
+
+                setAutoSyncStatus(`OK (${parsed.length})`, 'green');
+                if (force) {
+                    showToast(`✅ Movies M3U sincronizada: ${added} nuevos canales (total ${state.channels.length})`);
+                } else if (added > 0) {
+                    showToast(`🎬 Movies M3U actualizada en caché 24h (+${added} canales)`);
+                }
+            } catch (err) {
+                console.warn('Auto-sync Movies M3U fallback:', err);
+                setAutoSyncStatus('Local DB', 'red');
+                if (force) showToast('No se pudo sincronizar Movies M3U ahora. Se mantiene la base local.');
+            } finally {
+                isAutoSyncRunning = false;
+            }
+        }
+
         async function importM3UFromUrl(overrideUrl) {
             const input = document.getElementById('m3uUrlInput');
             const url = (overrideUrl || (input ? input.value : '') || '').trim();
@@ -1498,7 +1619,7 @@
             if (input && overrideUrl) input.value = overrideUrl;
 
             try {
-                const text = await fetchTextWithCorsFallback(url);
+                const text = await fetchTextWithCorsFallback(url, false);
                 await parseM3U(text);
             } catch (err) {
                 showToast('Todos los intentos fallaron por CORS/red. Sube el archivo .m3u local o pega el texto en Carga Masiva.');
@@ -1518,27 +1639,14 @@
 
         async function parseM3U(text) {
             const parsed = parseBulkChannels(text, 'General');
-            if (!parsed.length) {
-                return showToast('No se encontraron canales válidos en la lista M3U.');
-            }
-            allChannels = parsed.map((item, idx) => ({
-                id: idx + 1,
-                num: String(idx + 1).padStart(4, '0'),
-                name: item.name,
-                category: item.category || 'General',
-                logo: item.logo || '',
-                program: `En vivo • ${item.category || 'General'}`,
-                nextProgram: 'Programación continua',
-                timeSlot: '24/7',
-                progress: (idx * 17) % 90 + 10,
-                url: item.url
-            }));
+            if (!parsed.length) return showToast('No se encontraron canales válidos en la lista M3U.');
+            mergeChannelsAndMovies(parsed, 'General', true);
             activeCategory = 'Todos';
             currentPage = 1;
-            await persistCatalog();
+            await persistCatalog(true);
             refreshUI();
-            if (allChannels.length) selectChannelById(allChannels[0].id);
-            showToast(`✅ ${allChannels.length} canales importados y guardados`);
+            if (state.channels.length) selectChannelById(state.channels[0].id);
+            showToast(`✅ ${state.channels.length} canales importados y guardados`);
         }
 
         /* =====================================================================
@@ -1587,15 +1695,15 @@
         }
 
         function switchAdminTab(tab) {
-            const isCh = tab === 'channels';
-            document.getElementById('adminTabChannels').classList.toggle('hidden', !isCh);
-            document.getElementById('adminTabMovies').classList.toggle('hidden', isCh);
-            document.getElementById('adminTabChannelsBtn').className = isCh
-                ? 'focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-brand-gradient text-black'
-                : 'focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10';
-            document.getElementById('adminTabMoviesBtn').className = !isCh
-                ? 'focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-brand-gradient text-black'
-                : 'focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10';
+            document.getElementById('adminTabChannels').classList.toggle('hidden', tab !== 'channels');
+            document.getElementById('adminTabMovies').classList.toggle('hidden', tab !== 'movies');
+            document.getElementById('adminTabCloud').classList.toggle('hidden', tab !== 'cloud');
+
+            const activeCls = 'focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-brand-gradient text-black';
+            const idleCls = 'focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10';
+            document.getElementById('adminTabChannelsBtn').className = tab === 'channels' ? activeCls : idleCls;
+            document.getElementById('adminTabMoviesBtn').className = tab === 'movies' ? activeCls : idleCls;
+            document.getElementById('adminTabCloudBtn').className = tab === 'cloud' ? activeCls : idleCls;
         }
 
         function parseBulkChannels(rawText, defaultCat = 'General') {
@@ -1609,8 +1717,7 @@
 
             const addUnique = (entry) => {
                 const url = (entry.url || '').trim();
-                if (!/^https?:\/\//i.test(url)) return;
-                if (seenUrls.has(url)) return;
+                if (!/^https?:\/\//i.test(url) || seenUrls.has(url)) return;
                 seenUrls.add(url);
                 results.push({
                     name: entry.name || `Canal ${results.length + 1}`,
@@ -1622,19 +1729,11 @@
 
             for (let i = 0; i < lines.length; i++) {
                 const line = lines[i].trim();
-                if (!line) continue;
+                if (!line || /^#EXTVLCOPT:/i.test(line) || /^#KODIPROP:/i.test(line)) continue;
 
-                // Ignore player-specific directive lines
-                if (/^#EXTVLCOPT:/i.test(line) || /^#KODIPROP:/i.test(line)) {
-                    continue;
-                }
-
-                // Capture #EXTGRP as fallback category
                 if (/^#EXTGRP:/i.test(line)) {
                     pendingExtGrp = line.slice(8).trim();
-                    if (pendingMeta && !pendingMeta.category && pendingExtGrp) {
-                        pendingMeta.category = pendingExtGrp;
-                    }
+                    if (pendingMeta && !pendingMeta.category && pendingExtGrp) pendingMeta.category = pendingExtGrp;
                     continue;
                 }
 
@@ -1643,45 +1742,28 @@
                     const parsedName = lastComma !== -1 ? line.slice(lastComma + 1).trim() : '';
                     const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
                     const groupMatch = line.match(/group-title="([^"]*)"/i);
-                    const cat = (groupMatch && groupMatch[1].trim()) || pendingExtGrp || '';
                     pendingMeta = {
                         name: parsedName || `Canal ${results.length + 1}`,
                         logo: logoMatch ? logoMatch[1].trim() : '',
-                        category: cat
+                        category: (groupMatch && groupMatch[1].trim()) || pendingExtGrp || ''
                     };
                     continue;
                 }
 
                 if (line.startsWith('#')) continue;
 
-                // Handle pipe-delimited format: Nombre | Categoría | URL | Logo
                 if (line.includes('|') && !pendingMeta) {
                     const parts = line.split('|').map(p => p.trim());
-                    const name = parts[0] || `Canal ${results.length + 1}`;
-                    const category = parts[1] || defaultCat;
-                    const url = parts[2] || '';
-                    const logo = parts[3] || '';
-                    addUnique({ name, category, url, logo });
+                    addUnique({ name: parts[0], category: parts[1] || defaultCat, url: parts[2] || '', logo: parts[3] || '' });
                     pendingExtGrp = '';
                     continue;
                 }
 
-                // Direct stream URL (.m3u8, .mp4, .ts, .mp3, .aac, etc.)
                 if (/^https?:\/\//i.test(line)) {
                     if (pendingMeta) {
-                        addUnique({
-                            name: pendingMeta.name,
-                            category: pendingMeta.category || pendingExtGrp || defaultCat,
-                            logo: pendingMeta.logo,
-                            url: line
-                        });
+                        addUnique({ name: pendingMeta.name, category: pendingMeta.category || pendingExtGrp || defaultCat, logo: pendingMeta.logo, url: line });
                     } else {
-                        addUnique({
-                            name: `Canal ${allChannels.length + results.length + 1}`,
-                            category: pendingExtGrp || defaultCat,
-                            logo: '',
-                            url: line
-                        });
+                        addUnique({ name: `Canal ${state.channels.length + results.length + 1}`, category: pendingExtGrp || defaultCat, logo: '', url: line });
                     }
                     pendingMeta = null;
                     pendingExtGrp = '';
@@ -1695,6 +1777,13 @@
             const defCat = document.getElementById('bulkDefaultCategory').value;
             const parsed = parseBulkChannels(text, defCat);
             document.getElementById('bulkChannelCountBadge').textContent = `${parsed.length} códigos detectados`;
+            const preview = document.getElementById('bulkChannelPreviewBox');
+            if (!parsed.length) {
+                preview.textContent = 'Vista previa: escribe o pega códigos para ver los primeros elementos detectados.';
+            } else {
+                const sample = parsed.slice(0, 3).map(p => `${p.name} [${p.category}]`).join(' • ');
+                preview.textContent = `Vista previa: ${sample}${parsed.length > 3 ? ` (+${parsed.length - 3} más)` : ''}`;
+            }
         }
 
         async function publishBulkChannels() {
@@ -1703,29 +1792,12 @@
             const parsed = parseBulkChannels(text, defCat);
             if (!parsed.length) return showToast('No se detectaron códigos válidos para publicar.');
 
-            const startId = allChannels.length ? Math.max(...allChannels.map(c => Number(c.id) || 0)) + 1 : 1;
-            const newItems = parsed.map((item, idx) => {
-                const id = startId + idx;
-                return {
-                    id,
-                    num: String(id).padStart(4, '0'),
-                    name: item.name,
-                    category: item.category || defCat,
-                    logo: item.logo || '',
-                    program: `En vivo • ${item.category || defCat}`,
-                    nextProgram: 'Programación continua',
-                    timeSlot: '24/7',
-                    progress: 50,
-                    url: item.url
-                };
-            });
-
-            allChannels = [...allChannels, ...newItems];
-            await persistCatalog();
+            const added = mergeChannelsAndMovies(parsed, defCat, false);
+            await persistCatalog(true);
             document.getElementById('bulkChannelsTextarea').value = '';
             updateBulkChannelPreview();
             refreshUI();
-            showToast(`✅ ${newItems.length} canales publicados y guardados`);
+            showToast(`✅ ${added} canales publicados y guardados`);
         }
 
         async function adminAddSingleChannel() {
@@ -1735,20 +1807,8 @@
             const logo = (document.getElementById('admChLogo').value || '').trim();
             if (!name || !url) return showToast('Ingresa al menos el nombre y la URL del canal.');
 
-            const id = allChannels.length ? Math.max(...allChannels.map(c => Number(c.id) || 0)) + 1 : 1;
-            allChannels.push({
-                id,
-                num: String(id).padStart(4, '0'),
-                name,
-                category,
-                logo,
-                program: `En vivo • ${category}`,
-                nextProgram: 'Programación continua',
-                timeSlot: '24/7',
-                progress: 50,
-                url
-            });
-            await persistCatalog();
+            state.channels.push(compactChannel({ name, category, logo, url }, state.channels.length));
+            await persistCatalog(true);
             document.getElementById('admChName').value = '';
             document.getElementById('admChUrl').value = '';
             document.getElementById('admChLogo').value = '';
@@ -1757,10 +1817,10 @@
         }
 
         async function deleteChannelById(id) {
-            allChannels = allChannels.filter(c => c.id !== id);
-            favorites = favorites.filter(fId => fId !== id);
-            await persistCatalog();
-            await saveToDB('favorites', favorites);
+            state.channels = state.channels.filter(c => c.id !== id).map((c, idx) => compactChannel(c, idx));
+            state.favorites = state.favorites.filter(fId => fId !== id);
+            await saveToDB('favorites', state.favorites);
+            await persistCatalog(true);
             refreshUI();
             showToast('🗑 Canal eliminado');
         }
@@ -1769,11 +1829,10 @@
             const list = document.getElementById('adminChannelsList');
             const countEl = document.getElementById('adminChannelsCount');
             if (!list) return;
-            if (countEl) countEl.textContent = allChannels.length;
+            if (countEl) countEl.textContent = state.channels.length;
             list.innerHTML = '';
 
-            const preview = allChannels.slice(0, 100);
-            preview.forEach(ch => {
+            state.channels.slice(0, 100).forEach(ch => {
                 const row = document.createElement('div');
                 row.className = 'flex items-center justify-between gap-2 bg-black/30 border border-white/5 rounded-xl px-3 py-2';
                 row.innerHTML = `
@@ -1787,10 +1846,10 @@
                 `;
                 list.appendChild(row);
             });
-            if (allChannels.length > 100) {
+            if (state.channels.length > 100) {
                 const note = document.createElement('div');
                 note.className = 'text-center text-[10px] text-slate-400 pt-1';
-                note.textContent = `Mostrando los primeros 100 de ${allChannels.length} canales.`;
+                note.textContent = `Mostrando los primeros 100 de ${state.channels.length} canales.`;
                 list.appendChild(note);
             }
         }
@@ -1803,14 +1862,15 @@
                 const line = raw.trim();
                 if (!line || !line.includes('|')) continue;
                 const parts = line.split('|').map(p => p.trim());
-                const title = parts[0];
-                const genre = parts[1] || 'Estreno';
-                const year = parts[2] || '2026';
-                const url = parts[3] || '';
-                const poster = parts[4] || '';
-                const synopsis = parts[5] || 'Disponible ahora en Rasecarl TV.';
-                if (title && /^https?:\/\//i.test(url)) {
-                    results.push({ title, genre, year, url, poster, synopsis });
+                if (parts[0] && /^https?:\/\//i.test(parts[3] || '')) {
+                    results.push({
+                        title: parts[0],
+                        genre: parts[1] || 'Movies',
+                        year: parts[2] || '2026',
+                        url: parts[3],
+                        poster: parts[4] || '',
+                        synopsis: parts[5] || 'Disponible ahora en Rasecarl TV.'
+                    });
                 }
             }
             return results;
@@ -1819,13 +1879,20 @@
         function updateBulkMoviePreview() {
             const parsed = parseBulkMovies(document.getElementById('bulkMoviesTextarea').value);
             document.getElementById('bulkMovieCountBadge').textContent = `${parsed.length} títulos detectados`;
+            const preview = document.getElementById('bulkMoviePreviewBox');
+            if (!parsed.length) {
+                preview.textContent = 'Vista previa: escribe o pega títulos para ver los primeros detectados.';
+            } else {
+                const sample = parsed.slice(0, 3).map(m => `${m.title} (${m.year})`).join(' • ');
+                preview.textContent = `Vista previa: ${sample}${parsed.length > 3 ? ` (+${parsed.length - 3} más)` : ''}`;
+            }
         }
 
         async function publishBulkMovies() {
             const parsed = parseBulkMovies(document.getElementById('bulkMoviesTextarea').value);
             if (!parsed.length) return showToast('No se detectaron películas válidas.');
             parsed.forEach((m, idx) => {
-                movies.unshift({
+                state.movies.unshift({
                     id: 'adm_' + Date.now() + '_' + idx,
                     title: m.title,
                     year: m.year,
@@ -1838,7 +1905,7 @@
                     synopsis: m.synopsis
                 });
             });
-            await persistCatalog();
+            await persistCatalog(true);
             document.getElementById('bulkMoviesTextarea').value = '';
             updateBulkMoviePreview();
             refreshUI();
@@ -1847,14 +1914,14 @@
 
         async function adminAddSingleMovie() {
             const title = (document.getElementById('admMvTitle').value || '').trim();
-            const genre = (document.getElementById('admMvGenre').value || '').trim() || 'Estreno';
+            const genre = (document.getElementById('admMvGenre').value || '').trim() || 'Movies';
             const year = (document.getElementById('admMvYear').value || '').trim() || '2026';
             const url = (document.getElementById('admMvUrl').value || '').trim();
             const poster = (document.getElementById('admMvPoster').value || '').trim();
             const synopsis = (document.getElementById('admMvSynopsis').value || '').trim() || 'Disponible ahora en Rasecarl TV.';
             if (!title || !url) return showToast('Ingresa al menos el título y la URL del video.');
 
-            movies.unshift({
+            state.movies.unshift({
                 id: 'adm_' + Date.now(),
                 title,
                 year,
@@ -1866,7 +1933,7 @@
                 gradient: 'from-orange-900 via-amber-900 to-slate-900',
                 synopsis
             });
-            await persistCatalog();
+            await persistCatalog(true);
             document.getElementById('admMvTitle').value = '';
             document.getElementById('admMvGenre').value = '';
             document.getElementById('admMvYear').value = '';
@@ -1878,8 +1945,8 @@
         }
 
         async function deleteMovieById(id) {
-            movies = movies.filter(m => String(m.id) !== String(id));
-            await persistCatalog();
+            state.movies = state.movies.filter(m => String(m.id) !== String(id));
+            await persistCatalog(true);
             refreshUI();
             showToast('🗑 Película eliminada');
         }
@@ -1888,16 +1955,16 @@
             const list = document.getElementById('adminMoviesList');
             const countEl = document.getElementById('adminMoviesCount');
             if (!list) return;
-            if (countEl) countEl.textContent = movies.length;
+            if (countEl) countEl.textContent = state.movies.length;
             list.innerHTML = '';
 
-            movies.forEach(mv => {
+            state.movies.forEach(mv => {
                 const row = document.createElement('div');
                 row.className = 'flex items-center justify-between gap-2 bg-black/30 border border-white/5 rounded-xl px-3 py-2';
                 row.innerHTML = `
                     <div class="min-w-0 flex-1">
                         <div class="text-xs font-bold text-white truncate">${escapeHtml(mv.title)}</div>
-                        <div class="text-[10px] text-slate-400 truncate">${escapeHtml(mv.genre || 'Estreno')} • ${escapeHtml(mv.year || '2026')}</div>
+                        <div class="text-[10px] text-slate-400 truncate">${escapeHtml(mv.genre || 'Movies')} • ${escapeHtml(mv.year || '2026')}</div>
                     </div>
                     <button onclick="deleteMovieById('${escapeHtml(String(mv.id))}')" class="focusable shrink-0 px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500 text-red-300 hover:text-white text-[11px] font-bold">
                         Eliminar
@@ -1908,7 +1975,158 @@
         }
 
         /* =====================================================================
-         * 10. KEYBOARD / D-PAD NAVIGATION (ANDROID TV)
+         * 10. SUPABASE REALTIME & CLOUD SYNC HOOK
+         * ===================================================================== */
+        function setCloudPill(connected) {
+            const pill = document.getElementById('cloudConnectionPill');
+            const ind = document.getElementById('heroCloudIndicator');
+            const statusText = document.getElementById('syncStatusText');
+            if (pill) {
+                pill.textContent = connected ? 'Conectado (Realtime)' : 'Desconectado';
+                pill.className = connected
+                    ? 'px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold'
+                    : 'px-2.5 py-1 rounded-full bg-white/10 text-slate-300 text-[10px] font-bold';
+            }
+            if (ind) {
+                ind.textContent = connected ? '☁️ Realtime' : 'Local DB';
+                ind.className = connected ? 'text-emerald-400 font-semibold shrink-0' : 'text-slate-400 font-semibold shrink-0';
+            }
+            if (statusText) {
+                statusText.textContent = connected ? 'IndexedDB + Supabase Realtime activo' : 'IndexedDB activo • Supabase Realtime opcional';
+            }
+        }
+
+        function buildSupabaseSyncClient(url, anonKey) {
+            if (!window.supabase || !url || !anonKey) return null;
+            const sb = window.supabase.createClient(url, anonKey);
+            return {
+                async loadCatalog() {
+                    const { data, error } = await sb
+                        .from('rasecarl_catalog')
+                        .select('channels, movies')
+                        .eq('id', 'main')
+                        .maybeSingle();
+                    if (error) throw error;
+                    return data;
+                },
+                async saveCatalog({ channels, movies }) {
+                    const compactChannels = channels.slice(0, MAX_CLOUD_CHANNELS).map((c, i) => ({
+                        id: i + 1,
+                        num: c.num,
+                        name: c.name,
+                        category: c.category,
+                        logo: c.logo || '',
+                        url: c.url
+                    }));
+                    const compactMovies = movies.slice(0, 120);
+                    const { error } = await sb
+                        .from('rasecarl_catalog')
+                        .upsert({
+                            id: 'main',
+                            channels: compactChannels,
+                            movies: compactMovies,
+                            updated_at: new Date().toISOString()
+                        });
+                    if (error) throw error;
+                },
+                subscribe(onRemoteUpdate) {
+                    if (supabaseChannelSub) {
+                        try { sb.removeChannel(supabaseChannelSub); } catch (e) {}
+                    }
+                    supabaseChannelSub = sb
+                        .channel('rasecarl-catalog-live')
+                        .on('postgres_changes', {
+                            event: '*',
+                            schema: 'public',
+                            table: 'rasecarl_catalog',
+                            filter: 'id=eq.main'
+                        }, (payload) => {
+                            if (payload && payload.new) onRemoteUpdate(payload.new);
+                        })
+                        .subscribe();
+                    return supabaseChannelSub;
+                }
+            };
+        }
+
+        async function saveAndConnectSupabase() {
+            const url = (document.getElementById('sbUrlInput').value || '').trim();
+            const key = (document.getElementById('sbKeyInput').value || '').trim();
+            if (!url || !key) return showToast('Ingresa la URL y la ANON KEY de Supabase.');
+
+            try {
+                localStorage.setItem(SB_STORAGE_KEY, JSON.stringify({ url, key }));
+                window.RasecarlCloudSync = buildSupabaseSyncClient(url, key);
+                setCloudPill(true);
+
+                const remote = await window.RasecarlCloudSync.loadCatalog();
+                if (remote && Array.isArray(remote.channels) && remote.channels.length) {
+                    isApplyingRemoteUpdate = true;
+                    state.channels = remote.channels.map((c, i) => compactChannel(c, i));
+                    if (Array.isArray(remote.movies) && remote.movies.length) state.movies = remote.movies;
+                    await saveToDB('channels', state.channels);
+                    await saveToDB('movies', state.movies);
+                    refreshUI();
+                    isApplyingRemoteUpdate = false;
+                }
+
+                window.RasecarlCloudSync.subscribe(async (payload) => {
+                    if (isApplyingRemoteUpdate) return;
+                    isApplyingRemoteUpdate = true;
+                    if (Array.isArray(payload.channels) && payload.channels.length) {
+                        state.channels = payload.channels.map((c, i) => compactChannel(c, i));
+                        await saveToDB('channels', state.channels);
+                    }
+                    if (Array.isArray(payload.movies) && payload.movies.length) {
+                        state.movies = payload.movies;
+                        await saveToDB('movies', state.movies);
+                    }
+                    refreshUI();
+                    showToast('🔄 Catálogo sincronizado en tiempo real');
+                    isApplyingRemoteUpdate = false;
+                });
+
+                showToast('☁️ Conectado a Supabase Realtime');
+            } catch (err) {
+                setCloudPill(false);
+                showToast('Error al conectar con Supabase. Verifica URL, tabla y políticas RLS.');
+            }
+        }
+
+        async function publishCatalogToCloudNow() {
+            if (!window.RasecarlCloudSync || typeof window.RasecarlCloudSync.saveCatalog !== 'function') {
+                return showToast('Primero conecta Supabase en la pestaña Realtime Sync.');
+            }
+            try {
+                isApplyingRemoteUpdate = true;
+                await window.RasecarlCloudSync.saveCatalog({ channels: state.channels, movies: state.movies });
+                showToast('🚀 Catálogo publicado a todos los dispositivos conectados');
+            } catch (err) {
+                showToast('No se pudo publicar en Supabase. Revisa la consola o políticas RLS.');
+            } finally {
+                isApplyingRemoteUpdate = false;
+            }
+        }
+
+        function disconnectSupabase() {
+            localStorage.removeItem(SB_STORAGE_KEY);
+            window.RasecarlCloudSync = null;
+            setCloudPill(false);
+            showToast('Supabase desconectado');
+        }
+
+        function copySupabaseSql() {
+            const sql = document.getElementById('supabaseSqlCode').textContent || '';
+            const ta = document.createElement('textarea');
+            ta.value = sql;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast('📋 SQL copiado al portapapeles'); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        /* =====================================================================
+         * 11. KEYBOARD / D-PAD NAVIGATION & BOOTSTRAP
          * ===================================================================== */
         function setupKeyboardNavigation() {
             document.addEventListener('keydown', (e) => {
@@ -1919,15 +2137,11 @@
                     document.getElementById('playerContainer').classList.remove('css-fullscreen');
                     return;
                 }
-
-                if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
-                    return;
-                }
+                if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
 
                 if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) {
                     e.preventDefault();
-                    const focusables = Array.from(document.querySelectorAll('.focusable'))
-                        .filter(el => el.offsetParent !== null && !el.disabled);
+                    const focusables = Array.from(document.querySelectorAll('.focusable')).filter(el => el.offsetParent !== null && !el.disabled);
                     if (!focusables.length) return;
                     const idx = focusables.indexOf(document.activeElement);
                     const delta = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? 1 : -1;
@@ -1942,20 +2156,18 @@
             });
         }
 
-        /* =====================================================================
-         * 11. CLOUD SYNC HOOK, SECURITY HELPER & BOOTSTRAP
-         * ===================================================================== */
-        async function persistCatalog() {
-            await saveToDB('channels', allChannels);
-            await saveToDB('movies', movies);
+        async function persistCatalog(pushToCloud = false) {
+            await saveToDB('channels', state.channels);
+            await saveToDB('movies', state.movies);
 
-            if (window.RasecarlCloudSync && typeof window.RasecarlCloudSync.saveCatalog === 'function') {
+            if (pushToCloud && window.RasecarlCloudSync && typeof window.RasecarlCloudSync.saveCatalog === 'function') {
                 try {
-                    await window.RasecarlCloudSync.saveCatalog({ channels: allChannels, movies });
-                    const st = document.getElementById('syncStatusText');
-                    if (st) st.textContent = 'IndexedDB + Cloud Sync activo';
+                    isApplyingRemoteUpdate = true;
+                    await window.RasecarlCloudSync.saveCatalog({ channels: state.channels, movies: state.movies });
                 } catch (err) {
                     console.warn('Cloud sync save fallback:', err);
+                } finally {
+                    isApplyingRemoteUpdate = false;
                 }
             }
         }
@@ -1969,79 +2181,81 @@
                 .replace(/'/g, '&#39;');
         }
 
-        window.addEventListener('DOMContentLoaded', async () => {
+        async function init() {
             setupPWAManifest();
             setupKeyboardNavigation();
             updateClock();
             setInterval(updateClock, 30000);
 
+            // 1. Load IndexedDB first so UI renders immediately
             try {
                 await openIndexedDB();
                 const savedChannels = await loadFromDB('channels');
                 const savedMovies = await loadFromDB('movies');
                 const savedFavorites = await loadFromDB('favorites');
+                const savedSyncAt = await loadFromDB('lastMoviesSyncAt');
 
-                if (Array.isArray(savedChannels) && savedChannels.length > 0) {
-                    allChannels = savedChannels;
-                } else {
-                    await saveToDB('channels', allChannels);
-                }
+                if (Array.isArray(savedChannels) && savedChannels.length > 0) state.channels = savedChannels;
+                else await saveToDB('channels', state.channels);
 
-                if (Array.isArray(savedMovies) && savedMovies.length > 0) {
-                    movies = savedMovies;
-                } else {
-                    await saveToDB('movies', movies);
-                }
+                if (Array.isArray(savedMovies) && savedMovies.length > 0) state.movies = savedMovies;
+                else await saveToDB('movies', state.movies);
 
-                if (Array.isArray(savedFavorites)) {
-                    favorites = savedFavorites;
-                }
+                if (Array.isArray(savedFavorites)) state.favorites = savedFavorites;
+                if (typeof savedSyncAt === 'number') lastMoviesSyncAt = savedSyncAt;
             } catch (err) {
                 console.warn('Iniciando en modo memoria temporal:', err);
             }
 
-            // Optional Cloud Sync load & realtime subscription
-            if (window.RasecarlCloudSync) {
-                try {
-                    if (typeof window.RasecarlCloudSync.loadCatalog === 'function') {
+            // 2. Restore saved Supabase config if present
+            try {
+                const rawCfg = localStorage.getItem(SB_STORAGE_KEY);
+                if (rawCfg) {
+                    const cfg = JSON.parse(rawCfg);
+                    if (cfg && cfg.url && cfg.key) {
+                        document.getElementById('sbUrlInput').value = cfg.url;
+                        document.getElementById('sbKeyInput').value = cfg.key;
+                        window.RasecarlCloudSync = buildSupabaseSyncClient(cfg.url, cfg.key);
+                        setCloudPill(true);
                         const remote = await window.RasecarlCloudSync.loadCatalog();
-                        if (remote) {
-                            if (Array.isArray(remote.channels) && remote.channels.length) {
-                                allChannels = remote.channels;
-                                await saveToDB('channels', allChannels);
-                            }
-                            if (Array.isArray(remote.movies) && remote.movies.length) {
-                                movies = remote.movies;
-                                await saveToDB('movies', movies);
-                            }
+                        if (remote && Array.isArray(remote.channels) && remote.channels.length) {
+                            isApplyingRemoteUpdate = true;
+                            state.channels = remote.channels.map((c, i) => compactChannel(c, i));
+                            if (Array.isArray(remote.movies) && remote.movies.length) state.movies = remote.movies;
+                            await saveToDB('channels', state.channels);
+                            await saveToDB('movies', state.movies);
+                            isApplyingRemoteUpdate = false;
                         }
-                    }
-                    if (typeof window.RasecarlCloudSync.subscribe === 'function') {
-                        window.RasecarlCloudSync.subscribe(async (remote) => {
-                            if (Array.isArray(remote.channels)) {
-                                allChannels = remote.channels;
-                                await saveToDB('channels', allChannels);
+                        window.RasecarlCloudSync.subscribe(async (payload) => {
+                            if (isApplyingRemoteUpdate) return;
+                            isApplyingRemoteUpdate = true;
+                            if (Array.isArray(payload.channels) && payload.channels.length) {
+                                state.channels = payload.channels.map((c, i) => compactChannel(c, i));
+                                await saveToDB('channels', state.channels);
                             }
-                            if (Array.isArray(remote.movies)) {
-                                movies = remote.movies;
-                                await saveToDB('movies', movies);
+                            if (Array.isArray(payload.movies) && payload.movies.length) {
+                                state.movies = payload.movies;
+                                await saveToDB('movies', state.movies);
                             }
                             refreshUI();
                             showToast('🔄 Catálogo actualizado en tiempo real');
+                            isApplyingRemoteUpdate = false;
                         });
                     }
-                    const st = document.getElementById('syncStatusText');
-                    if (st) st.textContent = 'IndexedDB + Cloud Sync activo';
-                } catch (err) {
-                    console.warn('Cloud sync load fallback:', err);
                 }
+            } catch (err) {
+                console.warn('Supabase auto-connect skipped:', err);
             }
 
+            // 3. Render UI immediately
             refreshUI();
-            if (allChannels.length) {
-                selectChannelById(allChannels[0].id);
-            }
-        });
+            if (state.channels.length) selectChannelById(state.channels[0].id);
+
+            // 4. Background auto-sync for movies.m3u ONLY when DB is empty or >24h old
+            autoSyncMoviesM3U(false);
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
 </html>
