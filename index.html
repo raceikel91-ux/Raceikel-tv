@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Rasecarl TV">
-    <meta name="description" content="Rasecarl TV - Streaming estilo Android TV / Magis TV con canales en vivo, películas, EPG y panel de administración.">
+    <meta name="description" content="Rasecarl TV - Streaming estilo Magis TV / Xuper TV con canales en vivo, películas, EPG y panel de administración.">
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -121,7 +121,7 @@
             animation: pulseGlow 3.2s ease-in-out infinite;
         }
 
-        /* Smooth gradient text */
+        /* Smooth gradient text & backgrounds */
         .text-brand-gradient {
             background: linear-gradient(90deg, #ff6a00, #ffaa00);
             -webkit-background-clip: text;
@@ -185,7 +185,7 @@
             </div>
         </div>
 
-        <!-- Mobile / Tablet Quick Nav -->
+        <!-- Mobile / Tablet Quick Nav (Clean public UI) -->
         <div class="lg:hidden flex items-center gap-1.5 px-3 pb-2.5 overflow-x-auto no-scrollbar">
             <button id="navBtnEnvivoMob" onclick="switchSection('envivo')" class="focusable shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand-gradient text-black">
                 📺 En Vivo
@@ -195,12 +195,6 @@
             </button>
             <button id="navBtnFavoritesMob" onclick="switchSection('favorites')" class="focusable shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300">
                 ⭐ Favoritos
-            </button>
-            <button onclick="loadDemo1000Channels()" class="focusable shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-orange-300 border border-orange-500/30">
-                ⚡ 1000 Demo
-            </button>
-            <button onclick="confirmClearDatabase()" class="focusable shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-red-300 border border-red-500/30">
-                🗑 Limpiar DB
             </button>
         </div>
     </header>
@@ -224,7 +218,7 @@
                         Rasecarl TV <span class="text-brand-gradient">Android Edition</span>
                     </h1>
                     <p id="heroSynopsis" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Disfruta de canales en vivo, películas y series con interfaz optimizada para control remoto (D-Pad), importador M3U/M3U8, base de datos local persistente y panel de administrador en tiempo real.
+                        Disfruta de canales en vivo, radio, películas y series con interfaz optimizada para control remoto (D-Pad), motor anti-bloqueos CORS, base de datos local persistente y panel de administrador.
                     </p>
                     <div class="flex flex-wrap items-center gap-2.5 pt-1">
                         <button onclick="heroPlayNow()" class="focusable px-5 py-2.5 rounded-xl bg-brand-gradient text-black font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-orange-500/30 hover:brightness-110">
@@ -234,16 +228,6 @@
                             <span>ℹ</span> Más Info
                         </button>
                     </div>
-                </div>
-
-                <!-- Quick Actions Card -->
-                <div class="flex flex-wrap lg:flex-col gap-2 shrink-0">
-                    <button onclick="loadDemo1000Channels()" class="focusable px-4 py-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/35 text-orange-300 text-xs font-bold flex items-center gap-2">
-                        <span>⚡</span> Cargar 1000 Canales Demo
-                    </button>
-                    <button onclick="confirmClearDatabase()" class="focusable px-4 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-300 text-xs font-bold flex items-center gap-2">
-                        <span>🗑</span> Limpiar Base de Datos
-                    </button>
                 </div>
             </div>
         </section>
@@ -267,11 +251,19 @@
                         </div>
                         <h3 id="fallbackTitle" class="relative z-10 text-lg sm:text-xl font-extrabold text-white">Selecciona un canal para reproducir</h3>
                         <p id="fallbackSubtitle" class="relative z-10 text-xs text-slate-400 max-w-md mt-1">
-                            Soporte nativo para streams HLS (.m3u8) y MP4. Si un enlace externo está caído o bloqueado por CORS, este respaldo visual mantiene la app activa.
+                            Soporte tolerante a fallos para streams HLS (.m3u8), video (.mp4) y radio (.mp3/.aac).
                         </p>
-                        <span id="fallbackBadge" class="relative z-10 mt-4 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-300 text-[11px] font-bold">
+                        <span id="fallbackBadge" class="relative z-10 mt-3 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-300 text-[11px] font-bold">
                             MODO ESPERA • RASECARL TV
                         </span>
+                        <div id="fallbackActions" class="relative z-10 mt-4 flex flex-wrap items-center justify-center gap-2">
+                            <button onclick="retryCurrentChannel()" class="focusable px-4 py-2 rounded-xl bg-brand-gradient text-black text-xs font-extrabold hover:brightness-110">
+                                ↻ Reintentar
+                            </button>
+                            <button onclick="changeChannelOffset(1)" class="focusable px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold">
+                                ⏭ Siguiente Canal
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Top Overlay Info Bar -->
@@ -390,54 +382,6 @@
         </section>
     </main>
 
-    <!-- ==================== MODAL: IMPORTAR M3U / M3U8 ==================== -->
-    <div id="m3uModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4">
-        <div class="bg-tvcard border border-white/15 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-tvsurface">
-                <div class="flex items-center gap-2.5">
-                    <span class="text-xl">📥</span>
-                    <h3 class="text-base font-extrabold text-white">Importar Lista M3U / M3U8</h3>
-                </div>
-                <button onclick="closeM3UModal()" class="focusable w-8 h-8 rounded-full bg-white/10 hover:bg-red-500 text-white flex items-center justify-center">✕</button>
-            </div>
-            <div class="p-5 space-y-4">
-                <p class="text-xs text-slate-300 leading-relaxed">
-                    Carga listas legales en formato <code class="text-orange-400">.m3u</code> o <code class="text-orange-400">.m3u8</code>. Se extrae automáticamente el nombre, logo (<code class="text-slate-200">tvg-logo</code>) y categoría (<code class="text-slate-200">group-title</code>).
-                </p>
-
-                <!-- URL Import (Responsive stacked on mobile to avoid overlap) -->
-                <div class="space-y-2">
-                    <label class="text-[11px] font-bold text-slate-300">Desde URL externa:</label>
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <input id="m3uUrlInput" type="url" placeholder="https://ejemplo.com/lista.m3u"
-                            class="focusable flex-1 min-w-0 bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500">
-                        <button onclick="importM3UFromUrl()" class="focusable shrink-0 px-5 py-2.5 rounded-xl bg-brand-gradient text-black font-extrabold text-xs hover:brightness-110">
-                            Cargar
-                        </button>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                    <div class="h-px flex-1 bg-white/10"></div>
-                    <span>o sube un archivo local</span>
-                    <div class="h-px flex-1 bg-white/10"></div>
-                </div>
-
-                <!-- File Upload -->
-                <label class="focusable flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-white/15 hover:border-orange-500/60 rounded-2xl p-6 cursor-pointer bg-black/25 transition">
-                    <span class="text-3xl">📄</span>
-                    <span class="text-xs font-bold text-white">Seleccionar archivo .m3u / .m3u8</span>
-                    <span class="text-[11px] text-slate-400">Se procesa localmente en tu dispositivo (sin CORS)</span>
-                    <input type="file" accept=".m3u,.m3u8,.txt" class="hidden" onchange="handleM3UFileUpload(event)">
-                </label>
-
-                <button onclick="loadDemo1000Channels(); closeM3UModal();" class="focusable w-full py-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/35 text-orange-300 text-xs font-bold">
-                    ⚡ Cargar demo de 1000 canales
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- ==================== MODAL: PANEL DE ADMINISTRADOR (PIN 199116) ==================== -->
     <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4">
         <div class="bg-tvcard border border-orange-500/35 rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
@@ -471,12 +415,17 @@
             <!-- Contenido Desbloqueado -->
             <div id="adminPanelContent" class="hidden flex-1 flex-col overflow-hidden">
                 <!-- Pestañas -->
-                <div class="flex items-center gap-2 px-5 py-3 border-b border-white/5 bg-tvsurface/70 shrink-0 overflow-x-auto no-scrollbar">
-                    <button id="adminTabChannelsBtn" onclick="switchAdminTab('channels')" class="focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-brand-gradient text-black">
-                        📡 Canales en Vivo
-                    </button>
-                    <button id="adminTabMoviesBtn" onclick="switchAdminTab('movies')" class="focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10">
-                        🎬 Películas / Series
+                <div class="flex items-center justify-between gap-2 px-5 py-3 border-b border-white/5 bg-tvsurface/70 shrink-0 overflow-x-auto no-scrollbar">
+                    <div class="flex items-center gap-2">
+                        <button id="adminTabChannelsBtn" onclick="switchAdminTab('channels')" class="focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-brand-gradient text-black">
+                            📡 Canales en Vivo
+                        </button>
+                        <button id="adminTabMoviesBtn" onclick="switchAdminTab('movies')" class="focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10">
+                            🎬 Películas / Series
+                        </button>
+                    </div>
+                    <button onclick="confirmClearDatabase()" class="focusable shrink-0 px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-300 text-xs font-bold flex items-center gap-1.5">
+                        <span>🗑</span> Limpiar Base de Datos
                     </button>
                 </div>
 
@@ -490,7 +439,7 @@
                                 <h4 class="text-sm font-extrabold text-white flex items-center gap-2">
                                     <span>📥</span> Importar Lista M3U / M3U8 (URL o Archivo)
                                 </h4>
-                                <span class="text-[10px] px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 font-bold">SOLO ADMIN</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 font-bold">ANTI-CORS</span>
                             </div>
 
                             <!-- Listas Predeterminadas (1 Clic) -->
@@ -509,7 +458,7 @@
                             <label class="focusable flex flex-col sm:flex-row items-center justify-center gap-2 border border-dashed border-white/15 hover:border-orange-500/60 rounded-xl p-3 cursor-pointer bg-black/25 transition">
                                 <span class="text-lg">📄</span>
                                 <span class="text-xs font-bold text-white">Subir archivo local .m3u / .m3u8</span>
-                                <span class="text-[10px] text-slate-400">(evita bloqueos CORS)</span>
+                                <span class="text-[10px] text-slate-400">(sin CORS, 100% compatible)</span>
                                 <input type="file" accept=".m3u,.m3u8,.txt" class="hidden" onchange="handleM3UFileUpload(event)">
                             </label>
                         </div>
@@ -537,6 +486,7 @@
                                     <option value="Entretenimiento">Entretenimiento</option>
                                     <option value="Anime">Anime</option>
                                     <option value="Música">Música</option>
+                                    <option value="Radio">Radio</option>
                                     <option value="Documentales">Documentales</option>
                                     <option value="Infantil">Infantil</option>
                                 </select>
@@ -566,11 +516,12 @@
                                     <option value="Entretenimiento">Entretenimiento</option>
                                     <option value="Anime">Anime</option>
                                     <option value="Música">Música</option>
+                                    <option value="Radio">Radio</option>
                                     <option value="Documentales">Documentales</option>
                                     <option value="Infantil">Infantil</option>
                                     <option value="General">General</option>
                                 </select>
-                                <input id="admChUrl" type="url" placeholder="URL del stream (.m3u8 / .mp4)" class="focusable bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white sm:col-span-2">
+                                <input id="admChUrl" type="url" placeholder="URL del stream (.m3u8 / .mp4 / .mp3 / .aac)" class="focusable bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white sm:col-span-2">
                                 <input id="admChLogo" type="url" placeholder="URL del logo (opcional)" class="focusable bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white sm:col-span-2">
                             </div>
                             <button onclick="adminAddSingleChannel()" class="focusable px-4 py-2 rounded-xl bg-white/10 hover:bg-orange-500 hover:text-black text-white font-bold text-xs">
@@ -698,6 +649,7 @@
         const PAGE_SIZE = 30;
         const DB_NAME = 'RasecarlTV_DB';
         const DB_VERSION = 1;
+        const FETCH_TIMEOUT_MS = 9000;
 
         // Public legal M3U/M3U8 preset playlists available in the Admin Panel
         const PRESET_M3U_LISTS = [
@@ -707,9 +659,14 @@
             { name: 'IPTV-org Venezuela', url: 'https://iptv-org.github.io/iptv/countries/ve.m3u', icon: '🇻🇪' }
         ];
 
-        // Optional Firebase Firestore sync placeholder.
-        // Replace with your own Firebase config to enable real-time multi-device cloud sync.
-        const OPTIONAL_FIREBASE_CONFIG = null;
+        // Optional Cloud Sync Hook (compatible with Supabase Realtime or custom backend)
+        // Example implementation:
+        // window.RasecarlCloudSync = {
+        //   async loadCatalog() { return { channels: [], movies: [] }; },
+        //   async saveCatalog({ channels, movies }) {},
+        //   subscribe(onRemoteUpdate) {}
+        // };
+        window.RasecarlCloudSync = window.RasecarlCloudSync || null;
 
         let dbInstance = null;
         let hlsInstance = null;
@@ -719,6 +676,7 @@
         let activeCategory = 'Todos';
         let currentPage = 1;
         let currentChannelId = null;
+        let currentPlayingItem = null;
         let currentDetailItem = null;
         let toastTimer = null;
 
@@ -907,8 +865,7 @@
             favorites = [];
             activeCategory = 'Todos';
             currentPage = 1;
-            await saveToDB('channels', allChannels);
-            await saveToDB('movies', movies);
+            await persistCatalog();
             await saveToDB('favorites', favorites);
             closeConfirmClearModal();
             refreshUI();
@@ -981,7 +938,7 @@
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 container.classList.add('hidden');
-            }, 3400);
+            }, 3800);
         }
 
         function updateClock() {
@@ -1145,6 +1102,14 @@
             updateFavoriteButtonUI();
         }
 
+        function retryCurrentChannel() {
+            if (currentPlayingItem) {
+                loadChannel(currentPlayingItem);
+            } else if (allChannels.length) {
+                selectChannelById(allChannels[0].id);
+            }
+        }
+
         function changeChannelOffset(offset) {
             if (!allChannels.length) return;
             const list = filteredChannels.length ? filteredChannels : allChannels;
@@ -1292,14 +1257,15 @@
             if (movies.length) {
                 openDetailModal(movies[0]);
             } else {
-                showToast('Rasecarl TV: interfaz Android TV con M3U, IndexedDB y Panel Admin.');
+                showToast('Rasecarl TV: interfaz Android TV con M3U anti-CORS, IndexedDB y Panel Admin.');
             }
         }
 
         /* =====================================================================
-         * 7. HLS.JS PLAYER & CONTROLS
+         * 7. FAULT-TOLERANT HLS.JS / HTML5 PLAYER
          * ===================================================================== */
         function loadChannel(ch) {
+            currentPlayingItem = ch;
             const video = document.getElementById('tvVideo');
             const fallback = document.getElementById('playerFallback');
             const fallbackTitle = document.getElementById('fallbackTitle');
@@ -1313,44 +1279,95 @@
             document.getElementById('epgTimeSlot').textContent = ch.timeSlot || '24/7';
             document.getElementById('epgProgressBar').style.width = `${Number(ch.progress) || 55}%`;
 
+            // Clean up previous HLS instance & listeners
             if (hlsInstance) {
-                hlsInstance.destroy();
+                try {
+                    hlsInstance.destroy();
+                } catch (e) {}
                 hlsInstance = null;
             }
+            video.onerror = null;
+            video.onplaying = null;
+            video.pause();
+            video.removeAttribute('src');
+            video.load();
 
             if (!ch.url) {
-                showFallback(ch.name, 'Este canal es de demostración y no tiene un enlace de stream asignado.');
+                showFallback(ch.name, 'Este canal no tiene un enlace de stream asignado.');
                 return;
             }
 
-            // Hide fallback initially while trying to load
+            const urlLower = ch.url.toLowerCase();
+            const isHls = urlLower.includes('.m3u8');
+            const isAudio = urlLower.includes('.mp3') || urlLower.includes('.aac') || urlLower.includes('/radio');
+
+            // Initial connecting state
             fallback.classList.add('hidden');
             fallbackTitle.textContent = ch.name;
             fallbackSub.textContent = 'Conectando con la señal en vivo...';
-            fallbackBadge.textContent = 'CARGANDO STREAM...';
+            fallbackBadge.textContent = isAudio ? 'RADIO EN VIVO' : 'CARGANDO STREAM...';
 
-            const isHls = ch.url.toLowerCase().includes('.m3u8');
+            video.onplaying = () => {
+                if (!isAudio) {
+                    fallback.classList.add('hidden');
+                } else {
+                    fallbackTitle.textContent = ch.name;
+                    fallbackSub.textContent = 'Reproduciendo señal de audio en vivo.';
+                    fallbackBadge.textContent = '📻 AUDIO EN VIVO';
+                    fallback.classList.remove('hidden');
+                }
+            };
 
             if (isHls && window.Hls && Hls.isSupported()) {
+                let networkRetries = 0;
+                let mediaRetries = 0;
+
                 hlsInstance = new Hls({
                     enableWorker: true,
-                    lowLatencyMode: true
+                    lowLatencyMode: true,
+                    maxBufferLength: 30
                 });
                 hlsInstance.loadSource(ch.url);
                 hlsInstance.attachMedia(video);
+
                 hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
-                    fallback.classList.add('hidden');
-                    video.play().catch(() => {});
+                    video.play().catch(() => {
+                        showFallback(ch.name, 'Pulsa Play/Pausa para iniciar la reproducción.');
+                    });
                 });
+
                 hlsInstance.on(Hls.Events.ERROR, (event, data) => {
-                    if (data && data.fatal) {
-                        showFallback(ch.name, 'Señal no disponible o bloqueada por CORS en el navegador. El respaldo visual está activo.');
+                    if (!data || !data.fatal) return;
+
+                    if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRetries < 2) {
+                        networkRetries++;
+                        showToast(`Reconectando señal (${networkRetries}/2)...`);
+                        hlsInstance.startLoad();
+                        return;
                     }
+                    if (data.type === Hls.ErrorTypes.MEDIA_ERROR && mediaRetries < 2) {
+                        mediaRetries++;
+                        hlsInstance.recoverMediaError();
+                        return;
+                    }
+
+                    // Fallback to native HTML5 video if supported (Safari / Smart TV)
+                    if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                        try { hlsInstance.destroy(); } catch (e) {}
+                        hlsInstance = null;
+                        video.src = ch.url;
+                        video.onerror = () => showFallback(ch.name, 'Señal bloqueada por CORS, geobloqueo o caída.');
+                        video.play().catch(() => showFallback(ch.name, 'Pulsa Play/Pausa o Reintentar.'));
+                        return;
+                    }
+
+                    showFallback(ch.name, 'Señal no disponible o bloqueada por CORS/geobloqueo en el navegador.');
                 });
             } else {
+                // Direct playback for MP4, MP3, AAC, Radio, or native HLS
                 video.src = ch.url;
                 video.onerror = () => {
-                    showFallback(ch.name, 'No se pudo reproducir el enlace en este navegador (posible CORS o enlace caído).');
+                    showFallback(ch.name, 'No se pudo reproducir el enlace (posible CORS, formato no soportado o enlace caído).');
                 };
                 video.play().catch(() => {
                     showFallback(ch.name, 'Pulsa Play/Pausa para iniciar la reproducción.');
@@ -1409,7 +1426,7 @@
         }
 
         /* =====================================================================
-         * 8. M3U / M3U8 IMPORT (ADMIN) & 1000 DEMO CHANNELS
+         * 8. ANTI-CORS M3U IMPORT (ADMIN)
          * ===================================================================== */
         function renderPresetM3UButtons() {
             const container = document.getElementById('presetM3UContainer');
@@ -1429,25 +1446,42 @@
             });
         }
 
+        async function fetchWithTimeout(targetUrl, timeoutMs = FETCH_TIMEOUT_MS) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(targetUrl, { cache: 'no-store', signal: controller.signal });
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
         async function fetchTextWithCorsFallback(url) {
+            const encoded = encodeURIComponent(url);
             const attempts = [
-                { label: 'directo', target: url },
-                { label: 'proxy AllOrigins', target: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url) },
-                { label: 'proxy CorsProxy', target: 'https://corsproxy.io/?' + encodeURIComponent(url) }
+                { label: 'directo', target: url, jsonWrap: false },
+                { label: 'AllOrigins RAW', target: 'https://api.allorigins.win/raw?url=' + encoded, jsonWrap: false },
+                { label: 'AllOrigins JSON', target: 'https://api.allorigins.win/get?url=' + encoded, jsonWrap: true },
+                { label: 'CorsProxy.io', target: 'https://corsproxy.io/?' + encoded, jsonWrap: false },
+                { label: 'CodeTabs Proxy', target: 'https://api.codetabs.com/v1/proxy?quest=' + encoded, jsonWrap: false }
             ];
 
             let lastError = null;
             for (let i = 0; i < attempts.length; i++) {
                 const attempt = attempts[i];
                 try {
-                    if (i === 0) {
-                        showToast('Conectando con la lista M3U...');
-                    } else {
-                        showToast(`Bloqueo CORS detectado, intentando vía ${attempt.label}...`);
-                    }
-                    const res = await fetch(attempt.target, { cache: 'no-store' });
+                    showToast(i === 0 ? 'Conectando con la lista M3U...' : `Reintentando vía ${attempt.label} (${i}/${attempts.length - 1})...`);
+                    const res = await fetchWithTimeout(attempt.target);
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    const text = await res.text();
+
+                    let text = '';
+                    if (attempt.jsonWrap) {
+                        const data = await res.json();
+                        text = data && typeof data.contents === 'string' ? data.contents : '';
+                    } else {
+                        text = await res.text();
+                    }
+
                     if (!text || !text.trim()) throw new Error('Respuesta vacía');
                     return text;
                 } catch (err) {
@@ -1467,7 +1501,7 @@
                 const text = await fetchTextWithCorsFallback(url);
                 await parseM3U(text);
             } catch (err) {
-                showToast('Error al cargar la URL (directo y proxies fallaron). Intenta subir el archivo .m3u local.');
+                showToast('Todos los intentos fallaron por CORS/red. Sube el archivo .m3u local o pega el texto en Carga Masiva.');
             }
         }
 
@@ -1501,39 +1535,10 @@
             }));
             activeCategory = 'Todos';
             currentPage = 1;
-            await persistChannels(allChannels);
+            await persistCatalog();
             refreshUI();
             if (allChannels.length) selectChannelById(allChannels[0].id);
             showToast(`✅ ${allChannels.length} canales importados y guardados`);
-        }
-
-        async function loadDemo1000Channels() {
-            const cats = ['Cine', 'Deportes', 'Noticias', 'Entretenimiento', 'Anime', 'Música', 'Documentales', 'Infantil'];
-            const demo = [];
-            for (let i = 1; i <= 1000; i++) {
-                const cat = cats[(i - 1) % cats.length];
-                demo.push({
-                    id: i,
-                    num: String(i).padStart(4, '0'),
-                    name: `${cat} Canal ${i} HD`,
-                    category: cat,
-                    logo: '',
-                    program: `Programa ${cat} #${(i % 24) + 1}`,
-                    nextProgram: `Especial ${cat}`,
-                    timeSlot: '24/7',
-                    progress: ((i * 13) % 85) + 10,
-                    url: i % 2 === 0
-                        ? 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
-                        : 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8'
-                });
-            }
-            allChannels = demo;
-            activeCategory = 'Todos';
-            currentPage = 1;
-            await persistChannels(allChannels);
-            refreshUI();
-            selectChannelById(allChannels[0].id);
-            showToast('⚡ 1000 canales de demostración cargados y guardados en DB');
         }
 
         /* =====================================================================
@@ -1552,6 +1557,7 @@
                     if (inp) inp.focus();
                 }, 100);
             } else {
+                renderPresetM3UButtons();
                 renderAdminChannelsList();
                 renderAdminMoviesList();
             }
@@ -1594,7 +1600,6 @@
 
         function parseBulkChannels(rawText, defaultCat = 'General') {
             if (!rawText || !rawText.trim()) return [];
-            // Strip UTF-8 BOM and normalize line endings
             const cleaned = rawText.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
             const lines = cleaned.split('\n');
             const results = [];
@@ -1661,7 +1666,7 @@
                     continue;
                 }
 
-                // Stream URL (TV: .m3u8, .mp4, .ts | Radio/Audio: .mp3, .aac, .m3u8)
+                // Direct stream URL (.m3u8, .mp4, .ts, .mp3, .aac, etc.)
                 if (/^https?:\/\//i.test(line)) {
                     if (pendingMeta) {
                         addUnique({
@@ -1716,7 +1721,7 @@
             });
 
             allChannels = [...allChannels, ...newItems];
-            await persistChannels(allChannels);
+            await persistCatalog();
             document.getElementById('bulkChannelsTextarea').value = '';
             updateBulkChannelPreview();
             refreshUI();
@@ -1743,7 +1748,7 @@
                 progress: 50,
                 url
             });
-            await persistChannels(allChannels);
+            await persistCatalog();
             document.getElementById('admChName').value = '';
             document.getElementById('admChUrl').value = '';
             document.getElementById('admChLogo').value = '';
@@ -1754,7 +1759,7 @@
         async function deleteChannelById(id) {
             allChannels = allChannels.filter(c => c.id !== id);
             favorites = favorites.filter(fId => fId !== id);
-            await persistChannels(allChannels);
+            await persistCatalog();
             await saveToDB('favorites', favorites);
             refreshUI();
             showToast('🗑 Canal eliminado');
@@ -1833,7 +1838,7 @@
                     synopsis: m.synopsis
                 });
             });
-            await persistMovies(movies);
+            await persistCatalog();
             document.getElementById('bulkMoviesTextarea').value = '';
             updateBulkMoviePreview();
             refreshUI();
@@ -1861,7 +1866,7 @@
                 gradient: 'from-orange-900 via-amber-900 to-slate-900',
                 synopsis
             });
-            await persistMovies(movies);
+            await persistCatalog();
             document.getElementById('admMvTitle').value = '';
             document.getElementById('admMvGenre').value = '';
             document.getElementById('admMvYear').value = '';
@@ -1874,7 +1879,7 @@
 
         async function deleteMovieById(id) {
             movies = movies.filter(m => String(m.id) !== String(id));
-            await persistMovies(movies);
+            await persistCatalog();
             refreshUI();
             showToast('🗑 Película eliminada');
         }
@@ -1915,7 +1920,6 @@
                     return;
                 }
 
-                // Allow normal typing inside inputs/textareas/selects
                 if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
                     return;
                 }
@@ -1939,26 +1943,19 @@
         }
 
         /* =====================================================================
-         * 11. SECURITY HELPER, CLOUD HOOK & BOOTSTRAP
+         * 11. CLOUD SYNC HOOK, SECURITY HELPER & BOOTSTRAP
          * ===================================================================== */
-        async function persistChannels(channelsList) {
-            await saveToDB('channels', channelsList);
-            if (window.RasecarlCloudSync && typeof window.RasecarlCloudSync.publishChannels === 'function') {
-                try {
-                    await window.RasecarlCloudSync.publishChannels(channelsList);
-                } catch (err) {
-                    console.warn('Cloud sync channels fallback:', err);
-                }
-            }
-        }
+        async function persistCatalog() {
+            await saveToDB('channels', allChannels);
+            await saveToDB('movies', movies);
 
-        async function persistMovies(moviesList) {
-            await saveToDB('movies', moviesList);
-            if (window.RasecarlCloudSync && typeof window.RasecarlCloudSync.publishMovies === 'function') {
+            if (window.RasecarlCloudSync && typeof window.RasecarlCloudSync.saveCatalog === 'function') {
                 try {
-                    await window.RasecarlCloudSync.publishMovies(moviesList);
+                    await window.RasecarlCloudSync.saveCatalog({ channels: allChannels, movies });
+                    const st = document.getElementById('syncStatusText');
+                    if (st) st.textContent = 'IndexedDB + Cloud Sync activo';
                 } catch (err) {
-                    console.warn('Cloud sync movies fallback:', err);
+                    console.warn('Cloud sync save fallback:', err);
                 }
             }
         }
@@ -2003,8 +2000,41 @@
                 console.warn('Iniciando en modo memoria temporal:', err);
             }
 
-            if (OPTIONAL_FIREBASE_CONFIG) {
-                document.getElementById('syncStatusText').textContent = 'Sincronización Cloud lista';
+            // Optional Cloud Sync load & realtime subscription
+            if (window.RasecarlCloudSync) {
+                try {
+                    if (typeof window.RasecarlCloudSync.loadCatalog === 'function') {
+                        const remote = await window.RasecarlCloudSync.loadCatalog();
+                        if (remote) {
+                            if (Array.isArray(remote.channels) && remote.channels.length) {
+                                allChannels = remote.channels;
+                                await saveToDB('channels', allChannels);
+                            }
+                            if (Array.isArray(remote.movies) && remote.movies.length) {
+                                movies = remote.movies;
+                                await saveToDB('movies', movies);
+                            }
+                        }
+                    }
+                    if (typeof window.RasecarlCloudSync.subscribe === 'function') {
+                        window.RasecarlCloudSync.subscribe(async (remote) => {
+                            if (Array.isArray(remote.channels)) {
+                                allChannels = remote.channels;
+                                await saveToDB('channels', allChannels);
+                            }
+                            if (Array.isArray(remote.movies)) {
+                                movies = remote.movies;
+                                await saveToDB('movies', movies);
+                            }
+                            refreshUI();
+                            showToast('🔄 Catálogo actualizado en tiempo real');
+                        });
+                    }
+                    const st = document.getElementById('syncStatusText');
+                    if (st) st.textContent = 'IndexedDB + Cloud Sync activo';
+                } catch (err) {
+                    console.warn('Cloud sync load fallback:', err);
+                }
             }
 
             refreshUI();
