@@ -172,10 +172,6 @@
 
             <!-- Right Action Buttons -->
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button onclick="openM3UModal()" class="focusable flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold text-white" title="Importar Lista M3U">
-                    <span>📥</span>
-                    <span class="hidden md:inline">Importar M3U</span>
-                </button>
                 <button id="installPwaBtn" onclick="installRasecarlPWA()" class="focusable flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-brand-gradient text-black text-xs font-extrabold shadow-lg shadow-orange-500/25 hover:brightness-110">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
@@ -244,9 +240,6 @@
                 <div class="flex flex-wrap lg:flex-col gap-2 shrink-0">
                     <button onclick="loadDemo1000Channels()" class="focusable px-4 py-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/35 text-orange-300 text-xs font-bold flex items-center gap-2">
                         <span>⚡</span> Cargar 1000 Canales Demo
-                    </button>
-                    <button onclick="openM3UModal()" class="focusable px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-bold flex items-center gap-2">
-                        <span>📥</span> Importar Lista M3U
                     </button>
                     <button onclick="confirmClearDatabase()" class="focusable px-4 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-300 text-xs font-bold flex items-center gap-2">
                         <span>🗑</span> Limpiar Base de Datos
@@ -491,6 +484,36 @@
                 <div class="flex-1 overflow-y-auto no-scrollbar p-4 sm:p-5 space-y-5">
                     <!-- TAB 1: CANALES EN VIVO -->
                     <div id="adminTabChannels" class="space-y-5">
+                        <!-- Importar Lista M3U / M3U8 (Solo Admin) -->
+                        <div class="bg-black/30 border border-white/10 rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="text-sm font-extrabold text-white flex items-center gap-2">
+                                    <span>📥</span> Importar Lista M3U / M3U8 (URL o Archivo)
+                                </h4>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 font-bold">SOLO ADMIN</span>
+                            </div>
+
+                            <!-- Listas Predeterminadas (1 Clic) -->
+                            <div class="space-y-1.5">
+                                <p class="text-[11px] font-bold text-slate-300">Listas públicas predeterminadas (1 clic):</p>
+                                <div id="presetM3UContainer" class="flex flex-wrap gap-2"></div>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input id="m3uUrlInput" type="url" placeholder="https://ejemplo.com/lista.m3u"
+                                    class="focusable flex-1 min-w-0 bg-black/50 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500">
+                                <button onclick="importM3UFromUrl()" class="focusable shrink-0 px-4 py-2 rounded-xl bg-brand-gradient text-black font-extrabold text-xs hover:brightness-110">
+                                    Cargar URL
+                                </button>
+                            </div>
+                            <label class="focusable flex flex-col sm:flex-row items-center justify-center gap-2 border border-dashed border-white/15 hover:border-orange-500/60 rounded-xl p-3 cursor-pointer bg-black/25 transition">
+                                <span class="text-lg">📄</span>
+                                <span class="text-xs font-bold text-white">Subir archivo local .m3u / .m3u8</span>
+                                <span class="text-[10px] text-slate-400">(evita bloqueos CORS)</span>
+                                <input type="file" accept=".m3u,.m3u8,.txt" class="hidden" onchange="handleM3UFileUpload(event)">
+                            </label>
+                        </div>
+
                         <!-- Carga Masiva / Múltiples Códigos -->
                         <div class="bg-gradient-to-br from-[#1f140a] to-[#16161e] border border-orange-500/35 rounded-2xl p-4 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -675,6 +698,14 @@
         const PAGE_SIZE = 30;
         const DB_NAME = 'RasecarlTV_DB';
         const DB_VERSION = 1;
+
+        // Public legal M3U/M3U8 preset playlists available in the Admin Panel
+        const PRESET_M3U_LISTS = [
+            { name: 'TDTChannels TV España', url: 'https://www.tdtchannels.com/lists/tv.m3u8', icon: '🇪🇸' },
+            { name: 'TDTChannels Radio', url: 'https://www.tdtchannels.com/lists/radio.m3u8', icon: '📻' },
+            { name: 'IPTV-org Español', url: 'https://iptv-org.github.io/iptv/languages/spa.m3u', icon: '🌎' },
+            { name: 'IPTV-org Venezuela', url: 'https://iptv-org.github.io/iptv/countries/ve.m3u', icon: '🇻🇪' }
+        ];
 
         // Optional Firebase Firestore sync placeholder.
         // Replace with your own Firebase config to enable real-time multi-device cloud sync.
@@ -1378,32 +1409,65 @@
         }
 
         /* =====================================================================
-         * 8. M3U / M3U8 IMPORT MODAL & 1000 DEMO CHANNELS
+         * 8. M3U / M3U8 IMPORT (ADMIN) & 1000 DEMO CHANNELS
          * ===================================================================== */
-        function openM3UModal() {
-            const m = document.getElementById('m3uModal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
+        function renderPresetM3UButtons() {
+            const container = document.getElementById('presetM3UContainer');
+            if (!container) return;
+            container.innerHTML = '';
+            PRESET_M3U_LISTS.forEach(list => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'focusable px-3 py-1.5 rounded-xl bg-white/10 hover:bg-orange-500/25 border border-white/15 hover:border-orange-500/50 text-white text-[11px] font-bold flex items-center gap-1.5 transition';
+                btn.innerHTML = `<span>${list.icon}</span><span>${escapeHtml(list.name)}</span>`;
+                btn.onclick = () => {
+                    const input = document.getElementById('m3uUrlInput');
+                    if (input) input.value = list.url;
+                    importM3UFromUrl(list.url);
+                };
+                container.appendChild(btn);
+            });
         }
 
-        function closeM3UModal() {
-            const m = document.getElementById('m3uModal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
+        async function fetchTextWithCorsFallback(url) {
+            const attempts = [
+                { label: 'directo', target: url },
+                { label: 'proxy AllOrigins', target: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url) },
+                { label: 'proxy CorsProxy', target: 'https://corsproxy.io/?' + encodeURIComponent(url) }
+            ];
+
+            let lastError = null;
+            for (let i = 0; i < attempts.length; i++) {
+                const attempt = attempts[i];
+                try {
+                    if (i === 0) {
+                        showToast('Conectando con la lista M3U...');
+                    } else {
+                        showToast(`Bloqueo CORS detectado, intentando vía ${attempt.label}...`);
+                    }
+                    const res = await fetch(attempt.target, { cache: 'no-store' });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const text = await res.text();
+                    if (!text || !text.trim()) throw new Error('Respuesta vacía');
+                    return text;
+                } catch (err) {
+                    lastError = err;
+                }
+            }
+            throw lastError || new Error('No se pudo cargar la URL desde ningún proxy');
         }
 
-        async function importM3UFromUrl() {
-            const url = (document.getElementById('m3uUrlInput').value || '').trim();
+        async function importM3UFromUrl(overrideUrl) {
+            const input = document.getElementById('m3uUrlInput');
+            const url = (overrideUrl || (input ? input.value : '') || '').trim();
             if (!url) return showToast('Ingresa una URL de lista .m3u o .m3u8');
+            if (input && overrideUrl) input.value = overrideUrl;
+
             try {
-                showToast('Descargando lista M3U...');
-                const res = await fetch(url);
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const text = await res.text();
+                const text = await fetchTextWithCorsFallback(url);
                 await parseM3U(text);
-                closeM3UModal();
             } catch (err) {
-                showToast('Error al cargar la URL (posible bloqueo CORS). Intenta subir el archivo .m3u local.');
+                showToast('Error al cargar la URL (directo y proxies fallaron). Intenta subir el archivo .m3u local.');
             }
         }
 
@@ -1413,7 +1477,6 @@
             const reader = new FileReader();
             reader.onload = async (e) => {
                 await parseM3U(String(e.target.result || ''));
-                closeM3UModal();
                 event.target.value = '';
             };
             reader.readAsText(file);
@@ -1438,10 +1501,10 @@
             }));
             activeCategory = 'Todos';
             currentPage = 1;
-            await saveToDB('channels', allChannels);
+            await persistChannels(allChannels);
             refreshUI();
             if (allChannels.length) selectChannelById(allChannels[0].id);
-            showToast(`✅ ${allChannels.length} canales importados y guardados en DB`);
+            showToast(`✅ ${allChannels.length} canales importados y guardados`);
         }
 
         async function loadDemo1000Channels() {
@@ -1467,7 +1530,7 @@
             allChannels = demo;
             activeCategory = 'Todos';
             currentPage = 1;
-            await saveToDB('channels', allChannels);
+            await persistChannels(allChannels);
             refreshUI();
             selectChannelById(allChannels[0].id);
             showToast('⚡ 1000 canales de demostración cargados y guardados en DB');
@@ -1508,6 +1571,7 @@
                 document.getElementById('adminLockScreen').classList.add('hidden');
                 document.getElementById('adminPanelContent').classList.remove('hidden');
                 document.getElementById('adminPanelContent').classList.add('flex');
+                renderPresetM3UButtons();
                 renderAdminChannelsList();
                 renderAdminMoviesList();
                 showToast('🔓 Panel de Administrador desbloqueado');
@@ -1530,54 +1594,92 @@
 
         function parseBulkChannels(rawText, defaultCat = 'General') {
             if (!rawText || !rawText.trim()) return [];
-            const lines = rawText.split(/\r?\n/);
+            // Strip UTF-8 BOM and normalize line endings
+            const cleaned = rawText.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+            const lines = cleaned.split('\n');
             const results = [];
+            const seenUrls = new Set();
             let pendingMeta = null;
+            let pendingExtGrp = '';
+
+            const addUnique = (entry) => {
+                const url = (entry.url || '').trim();
+                if (!/^https?:\/\//i.test(url)) return;
+                if (seenUrls.has(url)) return;
+                seenUrls.add(url);
+                results.push({
+                    name: entry.name || `Canal ${results.length + 1}`,
+                    category: entry.category || defaultCat,
+                    logo: entry.logo || '',
+                    url
+                });
+            };
 
             for (let i = 0; i < lines.length; i++) {
                 const line = lines[i].trim();
                 if (!line) continue;
 
-                if (line.startsWith('#EXTINF:')) {
-                    const nameMatch = line.match(/,(.+)$/);
+                // Ignore player-specific directive lines
+                if (/^#EXTVLCOPT:/i.test(line) || /^#KODIPROP:/i.test(line)) {
+                    continue;
+                }
+
+                // Capture #EXTGRP as fallback category
+                if (/^#EXTGRP:/i.test(line)) {
+                    pendingExtGrp = line.slice(8).trim();
+                    if (pendingMeta && !pendingMeta.category && pendingExtGrp) {
+                        pendingMeta.category = pendingExtGrp;
+                    }
+                    continue;
+                }
+
+                if (/^#EXTINF:/i.test(line)) {
+                    const lastComma = line.lastIndexOf(',');
+                    const parsedName = lastComma !== -1 ? line.slice(lastComma + 1).trim() : '';
                     const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
                     const groupMatch = line.match(/group-title="([^"]*)"/i);
+                    const cat = (groupMatch && groupMatch[1].trim()) || pendingExtGrp || '';
                     pendingMeta = {
-                        name: nameMatch ? nameMatch[1].trim() : `Canal ${results.length + 1}`,
+                        name: parsedName || `Canal ${results.length + 1}`,
                         logo: logoMatch ? logoMatch[1].trim() : '',
-                        category: (groupMatch && groupMatch[1].trim()) ? groupMatch[1].trim() : defaultCat
+                        category: cat
                     };
                     continue;
                 }
+
                 if (line.startsWith('#')) continue;
 
-                if (pendingMeta) {
-                    if (/^https?:\/\//i.test(line)) {
-                        results.push({ ...pendingMeta, url: line });
-                    }
-                    pendingMeta = null;
-                    continue;
-                }
-
-                if (line.includes('|')) {
+                // Handle pipe-delimited format: Nombre | Categoría | URL | Logo
+                if (line.includes('|') && !pendingMeta) {
                     const parts = line.split('|').map(p => p.trim());
                     const name = parts[0] || `Canal ${results.length + 1}`;
                     const category = parts[1] || defaultCat;
                     const url = parts[2] || '';
                     const logo = parts[3] || '';
-                    if (/^https?:\/\//i.test(url)) {
-                        results.push({ name, category, url, logo });
-                    }
+                    addUnique({ name, category, url, logo });
+                    pendingExtGrp = '';
                     continue;
                 }
 
+                // Stream URL (TV: .m3u8, .mp4, .ts | Radio/Audio: .mp3, .aac, .m3u8)
                 if (/^https?:\/\//i.test(line)) {
-                    results.push({
-                        name: `Canal ${allChannels.length + results.length + 1}`,
-                        category: defaultCat,
-                        url: line,
-                        logo: ''
-                    });
+                    if (pendingMeta) {
+                        addUnique({
+                            name: pendingMeta.name,
+                            category: pendingMeta.category || pendingExtGrp || defaultCat,
+                            logo: pendingMeta.logo,
+                            url: line
+                        });
+                    } else {
+                        addUnique({
+                            name: `Canal ${allChannels.length + results.length + 1}`,
+                            category: pendingExtGrp || defaultCat,
+                            logo: '',
+                            url: line
+                        });
+                    }
+                    pendingMeta = null;
+                    pendingExtGrp = '';
                 }
             }
             return results;
@@ -1614,11 +1716,11 @@
             });
 
             allChannels = [...allChannels, ...newItems];
-            await saveToDB('channels', allChannels);
+            await persistChannels(allChannels);
             document.getElementById('bulkChannelsTextarea').value = '';
             updateBulkChannelPreview();
             refreshUI();
-            showToast(`✅ ${newItems.length} canales publicados y guardados en DB`);
+            showToast(`✅ ${newItems.length} canales publicados y guardados`);
         }
 
         async function adminAddSingleChannel() {
@@ -1641,7 +1743,7 @@
                 progress: 50,
                 url
             });
-            await saveToDB('channels', allChannels);
+            await persistChannels(allChannels);
             document.getElementById('admChName').value = '';
             document.getElementById('admChUrl').value = '';
             document.getElementById('admChLogo').value = '';
@@ -1652,7 +1754,7 @@
         async function deleteChannelById(id) {
             allChannels = allChannels.filter(c => c.id !== id);
             favorites = favorites.filter(fId => fId !== id);
-            await saveToDB('channels', allChannels);
+            await persistChannels(allChannels);
             await saveToDB('favorites', favorites);
             refreshUI();
             showToast('🗑 Canal eliminado');
@@ -1731,7 +1833,7 @@
                     synopsis: m.synopsis
                 });
             });
-            await saveToDB('movies', movies);
+            await persistMovies(movies);
             document.getElementById('bulkMoviesTextarea').value = '';
             updateBulkMoviePreview();
             refreshUI();
@@ -1759,7 +1861,7 @@
                 gradient: 'from-orange-900 via-amber-900 to-slate-900',
                 synopsis
             });
-            await saveToDB('movies', movies);
+            await persistMovies(movies);
             document.getElementById('admMvTitle').value = '';
             document.getElementById('admMvGenre').value = '';
             document.getElementById('admMvYear').value = '';
@@ -1772,7 +1874,7 @@
 
         async function deleteMovieById(id) {
             movies = movies.filter(m => String(m.id) !== String(id));
-            await saveToDB('movies', movies);
+            await persistMovies(movies);
             refreshUI();
             showToast('🗑 Película eliminada');
         }
@@ -1806,7 +1908,6 @@
         function setupKeyboardNavigation() {
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
-                    closeM3UModal();
                     closeAdminModal();
                     closeDetailModal();
                     closeConfirmClearModal();
@@ -1838,8 +1939,30 @@
         }
 
         /* =====================================================================
-         * 11. SECURITY HELPER & BOOTSTRAP
+         * 11. SECURITY HELPER, CLOUD HOOK & BOOTSTRAP
          * ===================================================================== */
+        async function persistChannels(channelsList) {
+            await saveToDB('channels', channelsList);
+            if (window.RasecarlCloudSync && typeof window.RasecarlCloudSync.publishChannels === 'function') {
+                try {
+                    await window.RasecarlCloudSync.publishChannels(channelsList);
+                } catch (err) {
+                    console.warn('Cloud sync channels fallback:', err);
+                }
+            }
+        }
+
+        async function persistMovies(moviesList) {
+            await saveToDB('movies', moviesList);
+            if (window.RasecarlCloudSync && typeof window.RasecarlCloudSync.publishMovies === 'function') {
+                try {
+                    await window.RasecarlCloudSync.publishMovies(moviesList);
+                } catch (err) {
+                    console.warn('Cloud sync movies fallback:', err);
+                }
+            }
+        }
+
         function escapeHtml(str) {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
