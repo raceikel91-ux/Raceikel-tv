@@ -514,9 +514,12 @@
                         <div class="bg-black/35 border border-white/[0.08] rounded-2xl p-4 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <h4 class="text-sm font-extrabold text-white">📥 Importar Lista M3U / M3U8 (URL o Archivo)</h4>
-                                <button type="button" onclick="autoSyncMoviesM3U(true)" class="focusable px-2.5 py-1 rounded-lg bg-orange-500/20 border border-orange-500/40 text-orange-300 text-[10px] font-bold">🔄 Sync Movies M3U (24h)</button>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="importAllPresetM3ULists()" class="focusable px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">⚡ Integrar Todas</button>
+                                    <button type="button" onclick="autoSyncMoviesM3U(true)" class="focusable px-2.5 py-1 rounded-lg bg-orange-500/20 border border-orange-500/40 text-orange-300 text-[10px] font-bold">🔄 Sync Movies M3U (24h)</button>
+                                </div>
                             </div>
-                            <div id="presetM3UContainer" class="flex flex-wrap gap-2"></div>
+                            <div id="presetM3UContainer" class="flex flex-wrap gap-2 max-h-36 overflow-y-auto no-scrollbar pr-1"></div>
                             <div class="flex flex-col sm:flex-row gap-2">
                                 <input id="m3uUrlInput" type="url" placeholder="https://iptv-org.github.io/iptv/categories/movies.m3u" class="focusable flex-1 min-w-0 bg-black/55 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white">
                                 <button type="button" onclick="importM3UFromUrl()" class="focusable shrink-0 px-4 py-2 rounded-xl bg-xuper text-black font-extrabold text-xs">Integrar URL</button>
@@ -743,10 +746,35 @@ end $$;</pre>
 
         const PRESET_M3U_LISTS = [
             { name: 'IPTV-org Movies', url: DEFAULT_AUTO_M3U_URL, icon: '🎬' },
-            { name: 'TDTChannels TV España', url: 'https://www.tdtchannels.com/lists/tv.m3u8', icon: '🇪🇸' },
+            { name: 'Telechancho Infinity', url: 'https://telechancho.github.io/telechancho-iptv/telechancho-infinity.m3u', icon: '📺' },
+            { name: 'M3U.CL Argentina', url: 'https://www.m3u.cl/lista/AR.m3u', icon: '🇦🇷' },
+            { name: 'M3U.CL Bolivia', url: 'https://www.m3u.cl/lista/BO.m3u', icon: '🇧🇴' },
+            { name: 'M3U.CL Brasil', url: 'https://www.m3u.cl/lista/BR.m3u', icon: '🇧🇷' },
+            { name: 'M3U.CL Chile', url: 'https://www.m3u.cl/lista/CL.m3u', icon: '🇨🇱' },
+            { name: 'M3U.CL Colombia', url: 'https://www.m3u.cl/lista/CO.m3u', icon: '🇨🇴' },
+            { name: 'M3U.CL Ecuador', url: 'https://www.m3u.cl/lista/EC.m3u', icon: '🇪🇨' },
+            { name: 'M3U.CL España', url: 'https://www.m3u.cl/lista/ES.m3u', icon: '🇪🇸' },
+            { name: 'M3U.CL México', url: 'https://www.m3u.cl/lista/MX.m3u', icon: '🇲🇽' },
+            { name: 'M3U.CL Paraguay', url: 'https://www.m3u.cl/lista/PY.m3u', icon: '🇵🇾' },
+            { name: 'M3U.CL Perú', url: 'https://www.m3u.cl/lista/PE.m3u', icon: '🇵🇪' },
+            { name: 'M3U.CL República Dominicana', url: 'https://www.m3u.cl/lista/DO.m3u', icon: '🇩🇴' },
+            { name: 'M3U.CL Venezuela', url: 'https://www.m3u.cl/lista/VE.m3u', icon: '🇻🇪' },
+            { name: 'M3U.CL Música', url: 'https://www.m3u.cl/lista/musica.m3u', icon: '🎵' },
+            { name: 'M3U.CL Religiosos', url: 'https://www.m3u.cl/lista/religiosos.m3u', icon: '⛪' },
+            { name: 'M3U.CL Total', url: 'https://www.m3u.cl/lista/total.m3u', icon: '🌐' },
+            { name: 'IPTV-ORG Español', url: 'https://iptv-org.github.io/iptv/languages/spa.m3u', icon: '🌎' },
+            { name: 'TDTChannels TV', url: 'https://www.tdtchannels.com/lists/tv.m3u8', icon: '📡' },
+            { name: 'TDTChannels M3U8+MPD', url: 'https://www.tdtchannels.com/lists/tv_mpd.m3u8', icon: '🎛️' },
             { name: 'TDTChannels Radio', url: 'https://www.tdtchannels.com/lists/radio.m3u8', icon: '📻' },
-            { name: 'IPTV-org Español', url: 'https://iptv-org.github.io/iptv/languages/spa.m3u', icon: '🌎' },
-            { name: 'IPTV-org Venezuela', url: 'https://iptv-org.github.io/iptv/countries/ve.m3u', icon: '🇻🇪' }
+            { name: 'TDTChannels TV+Radio', url: 'https://www.tdtchannels.com/lists/tvradio.m3u8', icon: '🔊' },
+            { name: 'TDTChannels TV+Radio MPD', url: 'https://www.tdtchannels.com/lists/tvradio_mpd.m3u8', icon: '📻' },
+            { name: 'VOD Dibujos Animados', url: 'https://mametchikitty.github.io/Listas-IPTV/dibujos-animados.m3u', icon: '🎨' },
+            { name: 'VOD Studio Ghibli Latino', url: 'https://mametchikitty.github.io/Listas-IPTV/studio-ghibli-latino.m3u', icon: '✨' },
+            { name: 'VOD Super Mario Bros', url: 'https://mametchikitty.github.io/Listas-IPTV/super-mario-bros-la-pelicula.m3u', icon: '🍄' },
+            { name: 'VOD Animal Crossing', url: 'https://mametchikitty.github.io/Listas-IPTV/animal-crossing.m3u', icon: '🍃' },
+            { name: 'VOD Un Jefe en Pañales', url: 'https://mametchikitty.github.io/Listas-IPTV/jefe-en-pañales.m3u', icon: '👶' },
+            { name: 'Passion Wii Streaming', url: 'http://gluvu.atspace.cc/Passion%20Wii%20Streaming', icon: '🎮' },
+            { name: 'Passion Wii Zona Kids', url: 'http://gluvu.atspace.cc/Zona%20Kids', icon: '🧸' }
         ];
 
         const VIEW_TITLES = {
@@ -1801,6 +1829,32 @@ end $$;</pre>
             });
         }
 
+        async function importAllPresetM3ULists() {
+            let totalAdded = 0;
+            let okCount = 0;
+            showToast(`⚡ Integrando ${PRESET_M3U_LISTS.length} listas M3U...`);
+
+            for (const preset of PRESET_M3U_LISTS) {
+                try {
+                    const txt = await fetchTextWithCorsFallback(preset.url, true);
+                    const parsed = parseBulkChannels(txt, preset.name);
+                    if (parsed.length) {
+                        totalAdded += mergeChannels(parsed, preset.name, false);
+                        okCount++;
+                    }
+                } catch (e) {
+                    // Las listas HTTP (como gluvu.atspace.cc) o bloqueadas por proxy se omiten sin detener el lote
+                }
+            }
+
+            reindexChannelsAndFavorites();
+            activeCategory = 'Todos';
+            epgVisibleLimit = PAGE_SIZE;
+            await persistCatalog(true);
+            refreshUI();
+            showToast(`✅ Listas integradas: ${okCount}/${PRESET_M3U_LISTS.length} (+${totalAdded} canales)`);
+        }
+
         async function importM3UFromUrl(override) {
             const url = (override || document.getElementById('m3uUrlInput').value || '').trim();
             if (!url) return showToast('Ingresa una URL M3U/M3U8');
@@ -2018,9 +2072,8 @@ end $$;</pre>
                 if (host.includes('usercontent.goog') || host.includes('canvas') || host.includes('sandbox')) {
                     return false;
                 }
-                if (window.self !== window.top && window.frameElement) {
-                    const sandboxAttr = window.frameElement.getAttribute('sandbox');
-                    if (sandboxAttr !== null && !sandboxAttr.includes('allow-scripts')) return false;
+                if (window.self !== window.top) {
+                    return false;
                 }
                 return true;
             } catch (e) {
@@ -2033,18 +2086,30 @@ end $$;</pre>
             if (!window.supabase || !url || !anonKey) return null;
 
             const canUseRealtimeWs = isWebSocketAllowedInEnvironment();
+            const safeNoopTransport = function () {
+                return {
+                    readyState: 3,
+                    onopen: null,
+                    onmessage: null,
+                    onerror: null,
+                    onclose: null,
+                    send: () => {},
+                    close: () => {}
+                };
+            };
+
             const sb = window.supabase.createClient(url, anonKey, {
                 realtime: {
-                    // Prevent Supabase client from auto-connecting WebSockets inside restricted previews
                     params: { eventsPerSecond: 5 },
-                    transport: canUseRealtimeWs ? undefined : null
+                    transport: canUseRealtimeWs ? undefined : safeNoopTransport
                 }
             });
             window._raceikelSbClient = sb;
 
             // If WS is disallowed in Canvas, stub RealtimeClient.connect so no SecurityError is thrown
-            if (!canUseRealtimeWs && sb.realtime && typeof sb.realtime.connect === 'function') {
-                sb.realtime.connect = () => {};
+            if (!canUseRealtimeWs && sb.realtime) {
+                if (typeof sb.realtime.connect === 'function') sb.realtime.connect = () => {};
+                if (typeof sb.realtime.conn !== 'undefined') sb.realtime.conn = null;
             }
 
             return {
