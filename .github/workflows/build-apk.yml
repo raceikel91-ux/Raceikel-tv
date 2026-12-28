@@ -1,192 +1,167 @@
-nombre: Build RACEIKEL-TV APK
+name: Build RACEIKEL-TV APK
 
-en:
-  flujo de trabajo_despacho:
-  liberar:
-    tipos: [publicado]
+on:
+workflow_dispatch:
+release:
+types: [published]
 
-permisos:
-  contenidos: escribir
+permissions:
+contents: write
 
-trabajos:
-  construir:
-    se ejecuta en: ubuntu-latest
-    pasos:
-      - nombre: Repositorio de pago
-        usos: acciones/checkout@v4
+jobs:
+build:
+runs-on: ubuntu-latest
+steps:
+- name: Checkout repository
+uses: actions/checkout@v4
 
-      - nombre: Configurar Java 17
-        usos: acciones/setup-java@v4
-        cu:
-          distribución: temurina
-          versión java: '17'
+  - name: Setup Java 17
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
 
-      - nombre: Configurar el SDK de Android
-        usos: android-actions/setup-android@v3
+  - name: Setup Android SDK
+    uses: android-actions/setup-android@v3
 
-      - nombre: Crear proyecto Gradle WebView TV
-        shell: bash
-        correr: |
-          establecer -euo pipefail
+  - name: Setup Gradle
+    uses: gradle/gradle-build-action@v3
 
-          mkdir -p app/src/main/java/tv/raceikel/app
-          mkdir -p app/src/main/res/values
+  - name: Create Gradle WebView TV project
+    run: |
+      mkdir -p app/src/main/java/tv/raceikel/app
+      mkdir -p app/src/main/res/values
 
-          cat << 'EOF' > configuraciones.gradle
-          rootProject.name = 'RACEIKEL-TV'
-          incluir ':app'
-          EOF
+      cat << 'GRADLE_SETTINGS' > settings.gradle
+      rootProject.name = 'RACEIKEL-TV'
+      include ':app'
+      GRADLE_SETTINGS
 
-          gato << 'EOF' > gradle.properties
-          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
-          android.useAndroidX=true
-          android.Clase RC no transitiva=verdadera
-          EOF
+      cat << 'GRADLE_ROOT' > build.gradle
+      buildscript {
+          repositories {
+              google()
+              mavenCentral()
+          }
+          dependencies {
+              classpath 'com.android.tools.build:gradle:8.2.2'
+          }
+      }
+      allprojects {
+          repositories {
+              google()
+              mavenCentral()
+          }
+      }
+      GRADLE_ROOT
 
-          gato << 'EOF' > build.gradle
-          script de compilación {
-              repositorios {
-                  google()
-                  mavenCentral()
-              }
-              dependencias {
-                  classpath 'com.android.tools.build:gradle:8.2.2'
+      cat << 'GRADLE_APP' > app/build.gradle
+      plugins {
+          id 'com.android.application'
+      }
+      android {
+          namespace 'tv.raceikel.app'
+          compileSdk 34
+          defaultConfig {
+              applicationId 'tv.raceikel.app'
+              minSdk 21
+              targetSdk 34
+              versionCode 1
+              versionName '1.0.0'
+          }
+          buildTypes {
+              release {
+                  minifyEnabled false
               }
           }
-          todos los proyectos {
-              repositorios {
-                  google()
-                  mavenCentral()
+      }
+      dependencies {
+          implementation 'androidx.appcompat:appcompat:1.6.1'
+      }
+      GRADLE_APP
+
+      cat << 'ANDROID_MANIFEST' > app/src/main/AndroidManifest.xml
+      <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+          <uses-permission android:name="android.permission.INTERNET" />
+          <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+          <uses-feature android:name="android.software.leanback" android:required="false" />
+          <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+          <application
+              android:allowBackup="true"
+              android:label="RACEIKEL.TV"
+              android:usesCleartextTraffic="true"
+              android:theme="@style/Theme.AppCompat.NoActionBar">
+              <activity
+                  android:name=".MainActivity"
+                  android:exported="true"
+                  android:configChanges="orientation|screenSize|keyboardHidden"
+                  android:screenOrientation="landscape">
+                  <intent-filter>
+                      <action android:name="android.intent.action.MAIN" />
+                      <category android:name="android.intent.category.LAUNCHER" />
+                      <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+                  </intent-filter>
+              </activity>
+          </application>
+      </manifest>
+      ANDROID_MANIFEST
+
+      cat << 'MAIN_ACTIVITY' > app/src/main/java/tv/raceikel/app/MainActivity.java
+      package tv.raceikel.app;
+
+      import android.os.Bundle;
+      import android.webkit.CookieManager;
+      import android.webkit.WebSettings;
+      import android.webkit.WebView;
+      import android.webkit.WebViewClient;
+      import androidx.appcompat.app.AppCompatActivity;
+
+      public class MainActivity extends AppCompatActivity {
+          private static final String APP_URL = "https://raceikel91-ux.github.io/Raceikel-tv/";
+          private WebView webView;
+
+          @Override
+          protected void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              webView = new WebView(this);
+              setContentView(webView);
+
+              WebSettings s = webView.getSettings();
+              s.setJavaScriptEnabled(true);
+              s.setDomStorageEnabled(true);
+              s.setDatabaseEnabled(true);
+              s.setMediaPlaybackRequiresUserGesture(false);
+              s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+
+              CookieManager.getInstance().setAcceptCookie(true);
+              CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
+
+              webView.setWebViewClient(new WebViewClient());
+              webView.loadUrl(APP_URL);
+          }
+
+          @Override
+          public void onBackPressed() {
+              if (webView != null && webView.canGoBack()) {
+                  webView.goBack();
+              } else {
+                  super.onBackPressed();
               }
           }
-          EOF
+      }
+      MAIN_ACTIVITY
 
-          cat << 'EOF' > app/build.gradle
-          complementos {
-              id 'com.android.application'
-          }
+      cat << 'STRINGS_XML' > app/src/main/res/values/strings.xml
+      <resources>
+          <string name="app_name">RACEIKEL.TV</string>
+      </resources>
+      STRINGS_XML
 
-          android {
-              espacio de nombres 'tv.raceikel.app'
-              compilar SDK 34
+  - name: Build APK
+    run: gradle assembleDebug --no-daemon
 
-              configuración predeterminada {
-                  ID de aplicación 'tv.raceikel.app'
-                  minSdk 21
-                  objetivoSdk 34
-                  Código de versión 1
-                  nombre de versión '1.0.0'
-              }
-
-              tipos de compilación {
-                  liberar {
-                      minifyEnabled falso
-                  }
-              }
-
-              opciones de compilación {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-          }
-
-          dependencias {
-              implementación 'androidx.appcompat:appcompat:1.6.1'
-          }
-          EOF
-
-          cat << 'EOF' > app/src/main/res/values/strings.xml
-          <recursos>
-              <string nombre="app_name">RACEIKEL.TV</string>
-          </recursos>
-          EOF
-
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
-          <manifiesto xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
-              <uses-feature android:name="android.software.leanback" android:required="false" />
-              <usa-función android:nombre="android.hardware.touchscreen" android:required="false" />
-
-              <aplicación
-                  android:allowBackup="verdadero"
-                  android:label="@string/app_name"
-                  android:usesCleartextTraffic="verdadero"
-                  android:theme="@style/Theme.AppCompat.NoActionBar">
-                  <actividad
-                      android:nombre=".Actividad principal"
-                      android:exported="verdadero"
-                      android:configChanges="orientación|tamaño de pantalla|tecladoOculto"
-                      android:screenOrientation="paisaje">
-                      <filtro de intenciones>
-                          <action android:name="android.intent.action.MAIN" />
-                          <categoría android:name="android.intent.category.LAUNCHER" />
-                          <categoría android:name="android.intent.category.LEANBACK_LAUNCHER" />
-                      </filtro de intención>
-                  </actividad>
-              </aplicación>
-          </manifestar>
-          EOF
-
-          cat << 'EOF' > app/src/main/java/tv/raceikel/app/MainActivity.java
-          paquete tv.raceikel.app;
-
-          importar android.os.Bundle;
-          importar android.webkit.CookieManager;
-          importar android.webkit.WebChromeClient;
-          importar android.webkit.WebSettings;
-          importar android.webkit.WebView;
-          importar android.webkit.WebViewClient;
-          importar androidx.appcompat.app.AppCompatActivity;
-
-          la clase pública MainActivity extiende AppCompatActivity {
-              cadena final estática privada APP_URL = "https://raceikel91-ux.github.io/Raceikel-tv/";
-              WebView privado webView;
-
-              @Override
-              vacío protegido onCreate (paquete saveInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  webView = nuevo WebView(este);
-                  setContentView(webView);
-
-                  WebSettings s = webView.getSettings();
-                  s.setJavaScriptEnabled(verdadero);
-                  s.setDomStorageEnabled(true);
-                  s.setDatabaseEnabled(true);
-                  s.setMediaPlaybackRequiresUserGesture(false);
-                  s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-
-                  CookieManager.getInstance().setAcceptCookie(true);
-                  CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
-
-                  webView.setWebViewClient(nuevo WebViewClient());
-                  webView.setWebChromeClient(nuevo WebChromeClient());
-                  webView.loadUrl(APP_URL);
-              }
-
-              @Override
-              vacío público enBackPressed() {
-                  si (webView != nulo && webView.canGoBack()) {
-                      webView.goBack();
-                  } de lo contrario {
-                      super.onBackPressed();
-                  }
-              }
-          }
-          EOF
-
-      - nombre: Instalar Gradle 8.5 y compilar APK
-        concha: bash
-        correr: |
-          establecer -euo pipefail
-          GRADLE_VER="8.5"
-          curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VER}-bin.zip" -o/tmp/gradle.zip
-          descomprimir -q/tmp/gradle.zip -d/tmp/gradle-bin
-          /tmp/gradle-bin/gradle-${GRADLE_VER}/bin/gradle assemblyDebug --no-daemon
-
-      - nombre: Subir artefacto APK
-        usos: acciones/upload-artifact@v4
-        cu:
-          nombre: RACEIKEL-TV-apk
-          ruta: app/build/outputs/apk/debug/app-debug.apk
+  - name: Upload APK artifact
+    uses: actions/upload-artifact@v4
+    with:
+      name: RACEIKEL-TV-apk
+      path: app/build/outputs/apk/debug/app-debug.apk
