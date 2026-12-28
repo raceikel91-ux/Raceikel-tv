@@ -21,8 +21,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Verify Android SDK & Licenses
+    run: |
+      set -e
+      export ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}
+      export ANDROID_SDK_ROOT=$ANDROID_HOME
+      echo "Using ANDROID_HOME=$ANDROID_HOME"
+      ls -la "$ANDROID_HOME/platforms" || true
+      yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
 
       - name: Setup Gradle
         uses: gradle/gradle-build-action@v3
