@@ -14,11 +14,13 @@ runs-on: ubuntu-latest
 steps:
 - name: Checkout repository
 uses: actions/checkout@v4
-- name: Setup Java 17
+
+  - name: Setup Java 17
     uses: actions/setup-java@v4
     with:
       distribution: temurin
       java-version: '17'
+
   - name: Setup Android SDK
     uses: android-actions/setup-android@v3
 
@@ -31,81 +33,81 @@ uses: actions/checkout@v4
       mkdir -p app/src/main/java/tv/raceikel/app
       mkdir -p app/src/main/res/values
 
-      cat << 'GRADLE_SETTINGS' > settings.gradle
+      cat << 'EOF' > settings.gradle
       rootProject.name = 'RACEIKEL-TV'
       include ':app'
-      GRADLE_SETTINGS
+      EOF
 
-      cat << 'GRADLE_ROOT' > build.gradle
+      cat << 'EOF' > build.gradle
       buildscript {
-          repositories {
-              google()
-              mavenCentral()
-          }
-          dependencies {
-              classpath 'com.android.tools.build:gradle:8.2.2'
-          }
+        repositories {
+          google()
+          mavenCentral()
+        }
+        dependencies {
+          classpath 'com.android.tools.build:gradle:8.2.2'
+        }
       }
       allprojects {
-          repositories {
-              google()
-              mavenCentral()
-          }
+        repositories {
+          google()
+          mavenCentral()
+        }
       }
-      GRADLE_ROOT
+      EOF
 
-      cat << 'GRADLE_APP' > app/build.gradle
+      cat << 'EOF' > app/build.gradle
       plugins {
-          id 'com.android.application'
+        id 'com.android.application'
       }
       android {
-          namespace 'tv.raceikel.app'
-          compileSdk 34
-          defaultConfig {
-              applicationId 'tv.raceikel.app'
-              minSdk 21
-              targetSdk 34
-              versionCode 1
-              versionName '1.0.0'
+        namespace 'tv.raceikel.app'
+        compileSdk 34
+        defaultConfig {
+          applicationId 'tv.raceikel.app'
+          minSdk 21
+          targetSdk 34
+          versionCode 1
+          versionName '1.0.0'
+        }
+        buildTypes {
+          release {
+            minifyEnabled false
           }
-          buildTypes {
-              release {
-                  minifyEnabled false
-              }
-          }
+        }
       }
       dependencies {
-          implementation 'androidx.appcompat:appcompat:1.6.1'
+        implementation 'androidx.appcompat:appcompat:1.6.1'
       }
-      GRADLE_APP
+      EOF
 
-      cat << 'ANDROID_MANIFEST' > app/src/main/AndroidManifest.xml
+      cat << 'EOF' > app/src/main/AndroidManifest.xml
       <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-          <uses-permission android:name="android.permission.INTERNET" />
-          <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-          <uses-feature android:name="android.software.leanback" android:required="false" />
-          <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-          <application
-              android:allowBackup="true"
-              android:label="RACEIKEL.TV"
-              android:usesCleartextTraffic="true"
-              android:theme="@style/Theme.AppCompat.NoActionBar">
-              <activity
-                  android:name=".MainActivity"
-                  android:exported="true"
-                  android:configChanges="orientation|screenSize|keyboardHidden"
-                  android:screenOrientation="landscape">
-                  <intent-filter>
-                      <action android:name="android.intent.action.MAIN" />
-                      <category android:name="android.intent.category.LAUNCHER" />
-                      <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-                  </intent-filter>
-              </activity>
-          </application>
+        <uses-permission android:name="android.permission.INTERNET" />
+        <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+        <uses-feature android:name="android.software.leanback" android:required="false" />
+        <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+        <application
+          android:allowBackup="true"
+          android:label="RACEIKEL.TV"
+          android:usesCleartextTraffic="true"
+          android:theme="@style/Theme.AppCompat.NoActionBar">
+          <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:screenOrientation="landscape">
+            <intent-filter>
+              <action android:name="android.intent.action.MAIN" />
+              <category android:name="android.intent.category.LAUNCHER" />
+              <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+          </activity>
+        </application>
       </manifest>
-      ANDROID_MANIFEST
+      EOF
 
-      cat << 'MAIN_ACTIVITY' > app/src/main/java/tv/raceikel/app/MainActivity.java
+      cat << 'EOF' > app/src/main/java/tv/raceikel/app/MainActivity.java
       package tv.raceikel.app;
 
       import android.os.Bundle;
@@ -117,46 +119,46 @@ uses: actions/checkout@v4
       import androidx.appcompat.app.AppCompatActivity;
 
       public class MainActivity extends AppCompatActivity {
-          private static final String APP_URL = "https://raceikel91-ux.github.io/Raceikel-tv/";
-          private WebView webView;
+        private static final String APP_URL = "https://raceikel91-ux.github.io/Raceikel-tv/";
+        private WebView webView;
 
-          @Override
-          protected void onCreate(Bundle savedInstanceState) {
-              super.onCreate(savedInstanceState);
-              webView = new WebView(this);
-              setContentView(webView);
+        @Override
+        protected void onCreate(Bundle savedInstanceState) {
+          super.onCreate(savedInstanceState);
+          webView = new WebView(this);
+          setContentView(webView);
 
-              WebSettings s = webView.getSettings();
-              s.setJavaScriptEnabled(true);
-              s.setDomStorageEnabled(true);
-              s.setDatabaseEnabled(true);
-              s.setMediaPlaybackRequiresUserGesture(false);
-              s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+          WebSettings s = webView.getSettings();
+          s.setJavaScriptEnabled(true);
+          s.setDomStorageEnabled(true);
+          s.setDatabaseEnabled(true);
+          s.setMediaPlaybackRequiresUserGesture(false);
+          s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
-              CookieManager.getInstance().setAcceptCookie(true);
-              CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
+          CookieManager.getInstance().setAcceptCookie(true);
+          CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
-              webView.setWebViewClient(new WebViewClient());
-              webView.setWebChromeClient(new WebChromeClient());
-              webView.loadUrl(APP_URL);
+          webView.setWebViewClient(new WebViewClient());
+          webView.setWebChromeClient(new WebChromeClient());
+          webView.loadUrl(APP_URL);
+        }
+
+        @Override
+        public void onBackPressed() {
+          if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+          } else {
+            super.onBackPressed();
           }
-
-          @Override
-          public void onBackPressed() {
-              if (webView != null && webView.canGoBack()) {
-                  webView.goBack();
-              } else {
-                  super.onBackPressed();
-              }
-          }
+        }
       }
-      MAIN_ACTIVITY
+      EOF
 
-      cat << 'STRINGS_XML' > app/src/main/res/values/strings.xml
+      cat << 'EOF' > app/src/main/res/values/strings.xml
       <resources>
-          <string name="app_name">RACEIKEL.TV</string>
+        <string name="app_name">RACEIKEL.TV</string>
       </resources>
-      STRINGS_XML
+      EOF
 
   - name: Build APK
     run: gradle assembleDebug --no-daemon
