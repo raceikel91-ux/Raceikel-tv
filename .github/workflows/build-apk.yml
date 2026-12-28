@@ -10,8 +10,8 @@ permissions:
 
 jobs:
   build:
-runs-on: ubuntu-latest
-steps:
+    runs-on: ubuntu-latest
+    steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -72,7 +72,7 @@ steps:
           }
           EOF
           cat << 'EOF' > app/src/main/AndroidManifest.xml
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+          <manifest xmlns:android="http://android.com">
             <uses-permission android:name="android.permission.INTERNET" />
             <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
             <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -112,7 +112,7 @@ steps:
           import androidx.appcompat.app.AppCompatActivity;
 
           public class MainActivity extends AppCompatActivity {
-            private static final String APP_URL =  "https://raceikel91-ux.github.io/Raceikel-tv/";
+            private static final String APP_URL = "https://raceikel91-ux.github.io/Raceikel-tv/";
             private WebView webView;
             private View customView;
             private WebChromeClient.CustomViewCallback customViewCallback;
@@ -201,7 +201,7 @@ steps:
           </resources>
           EOF
 
-       - name: Build APK
+      - name: Build APK
         run: |
           gradle wrapper --gradle-version 8.5
           ./gradlew assembleDebug --no-daemon
