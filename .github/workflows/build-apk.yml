@@ -32,10 +32,12 @@ uses: actions/checkout@v4
       set -e
       mkdir -p app/src/main/java/tv/raceikel/app
       mkdir -p app/src/main/res/values
+
       cat << 'EOF' > settings.gradle
       rootProject.name = 'RACEIKEL-TV'
       include ':app'
       EOF
+
       cat << 'EOF' > build.gradle
       buildscript {
         repositories {
@@ -53,6 +55,7 @@ uses: actions/checkout@v4
         }
       }
       EOF
+
       cat << 'EOF' > app/build.gradle
       plugins {
         id 'com.android.application'
@@ -77,6 +80,7 @@ uses: actions/checkout@v4
         implementation 'androidx.appcompat:appcompat:1.6.1'
       }
       EOF
+
       cat << 'EOF' > app/src/main/AndroidManifest.xml
       <manifest xmlns:android="http://schemas.android.com/apk/res/android">
         <uses-permission android:name="android.permission.INTERNET" />
@@ -102,6 +106,7 @@ uses: actions/checkout@v4
         </application>
       </manifest>
       EOF
+
       cat << 'EOF' > app/src/main/java/tv/raceikel/app/MainActivity.java
       package tv.raceikel.app;
 
@@ -145,6 +150,7 @@ uses: actions/checkout@v4
         }
       }
       EOF
+
       cat << 'EOF' > app/src/main/res/values/strings.xml
       <resources>
         <string name="app_name">RACEIKEL.TV</string>
