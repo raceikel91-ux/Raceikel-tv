@@ -103,7 +103,6 @@
         .bg-brand-gradient {
             background: linear-gradient(135deg, #ff6a00 0%, #ffaa00 100%);
         }
-        /* Xuper TV rail & glass surface accents */
         .xuper-rail {
             background: linear-gradient(180deg, #0e0e15 0%, #07070b 100%);
             border-right: 1px solid rgba(255, 255, 255, 0.08);
@@ -141,12 +140,12 @@
                 </div>
                 <div class="leading-tight">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-base sm:text-lg font-black tracking-tight text-white">RACEIKEL</span>
+                        <span class="text-base sm:text-lg font-black tracking-tight text-white">RACEIKEL.TV</span>
                         <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-brand-gradient text-black">XUPER TV</span>
                     </div>
                     <div class="flex items-center gap-2 text-[10px] text-slate-400">
                         <span id="dbStatusBadge" class="text-emerald-400 font-semibold">● DB (0)</span>
-                        <span id="autoSyncBadge" class="hidden md:inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-orange-500/15 text-orange-300 font-semibold">Auto-Sync: Listo</span>
+                        <span id="deviceProfileBadge" class="hidden md:inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-orange-500/15 text-orange-300 font-semibold">Detectando...</span>
                         <span class="hidden sm:inline" id="liveClock">--:--</span>
                     </div>
                 </div>
@@ -159,7 +158,7 @@
             </nav>
 
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button id="installPwaBtn" onclick="installRasecarlPWA()" class="focusable flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-brand-gradient text-black text-xs font-extrabold shadow-lg shadow-orange-500/25 hover:brightness-110">
+                <button id="installPwaBtn" onclick="openInstallModal()" class="focusable flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-brand-gradient text-black text-xs font-extrabold shadow-lg shadow-orange-500/25 hover:brightness-110">
                     <span>⬇</span>
                     <span class="hidden sm:inline">Instalar App</span>
                 </button>
@@ -180,7 +179,7 @@
     <!-- ==================== MAIN CONTAINER ==================== -->
     <main class="flex-1 w-full max-w-[1680px] mx-auto px-3 sm:px-5 py-4 flex flex-col lg:flex-row gap-5">
 
-        <!-- Sidebar Rail (Xuper TV Style on Desktop) -->
+        <!-- Sidebar Rail -->
         <aside class="hidden lg:flex lg:flex-col lg:w-56 shrink-0 xuper-rail rounded-3xl p-3 space-y-2 h-fit sticky top-20">
             <div class="px-2.5 py-1.5 text-[10px] font-black uppercase tracking-widest text-orange-400/90">Xuper Launcher</div>
             <button onclick="switchSection('envivo')" class="focusable w-full flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-xs font-bold bg-orange-500/15 border border-orange-500/40 text-orange-200">
@@ -196,6 +195,9 @@
                 <button onclick="heroPlayNow()" class="focusable w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-extrabold xuper-pill-active">
                     <span>📢</span><span>Canal #0001</span>
                 </button>
+                <button onclick="openInstallModal()" class="focusable w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-bold text-amber-300 hover:bg-amber-500/10">
+                    <span>⬇</span><span>Android / TV APK</span>
+                </button>
                 <button onclick="openAdminModal()" class="focusable w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-bold text-slate-300 hover:bg-white/10">
                     <span>🔐</span><span>Admin</span>
                 </button>
@@ -203,149 +205,183 @@
         </aside>
 
         <div class="flex-1 min-w-0 space-y-6">
-        <!-- HERO BANNER -->
-        <section id="heroBanner" class="relative rounded-3xl overflow-hidden xuper-hero shadow-2xl">
-            <div class="relative z-10 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div class="max-w-2xl space-y-2.5">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-md bg-brand-gradient text-black text-[10px] font-black tracking-wider">XUPER UI</span>
-                        <span class="px-2.5 py-0.5 rounded-md bg-white/10 border border-white/15 text-amber-300 text-[10px] font-bold">4K HDR</span>
-                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold">● 24/7</span>
-                    </div>
-                    <h1 id="heroTitle" class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
-                        RACEIKEL.TV <span class="text-brand-gradient">Smart TV Edition</span>
-                    </h1>
-                    <p id="heroSynopsis" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Guía de canales en vivo, películas, anime, escáner automático y canal de anuncios #0001 con navegación D-Pad.
-                    </p>
-                    <div class="flex flex-wrap items-center gap-2.5 pt-1">
-                        <button onclick="heroPlayNow()" class="focusable px-4 py-2 rounded-xl xuper-pill-active font-extrabold text-xs flex items-center gap-2">
-                            <span>▶</span> Ver Canal #0001
-                        </button>
-                        <button onclick="heroMoreInfo()" class="focusable px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs flex items-center gap-2">
-                            <span>🎬</span> Catálogo
-                        </button>
-                    </div>
-                </div>
-                <div class="w-full lg:w-72 xuper-card rounded-2xl p-4 space-y-3 shrink-0">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-orange-400">Catálogo</span>
-                        <span id="heroSyncPill" class="px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-300 text-[10px] font-bold">Listo</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div class="bg-white/5 border border-white/5 rounded-xl p-2.5">
-                            <div class="text-[10px] text-slate-400">Canales</div>
-                            <div id="heroTotalChannels" class="text-lg font-black text-white">0</div>
+            <!-- HERO BANNER -->
+            <section id="heroBanner" class="relative rounded-3xl overflow-hidden xuper-hero shadow-2xl">
+                <div class="relative z-10 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="max-w-2xl space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-brand-gradient text-black text-[10px] font-black tracking-wider">XUPER UI</span>
+                            <span class="px-2.5 py-0.5 rounded-md bg-white/10 border border-white/15 text-amber-300 text-[10px] font-bold">4K HDR</span>
+                            <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold">● 24/7</span>
                         </div>
-                        <div class="bg-white/5 border border-white/5 rounded-xl p-2.5">
-                            <div class="text-[10px] text-slate-400">Películas / Anime</div>
-                            <div id="heroTotalMovies" class="text-lg font-black text-amber-300">0</div>
+                        <h1 id="heroTitle" class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
+                            RACEIKEL.TV <span class="text-brand-gradient">Smart TV Edition</span>
+                        </h1>
+                        <p id="heroSynopsis" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Guía de canales en vivo, películas, anime, escáner estricto CORS y canal de anuncios #0001.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                            <button onclick="heroPlayNow()" class="focusable px-4 py-2 rounded-xl xuper-pill-active font-extrabold text-xs flex items-center gap-2">
+                                <span>▶</span> Ver Canal #0001
+                            </button>
+                            <button onclick="switchSection('movies')" class="focusable px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs flex items-center gap-2">
+                                <span>🎬</span> Catálogo
+                            </button>
                         </div>
                     </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== SECTION 1: EN VIVO ==================== -->
-        <section id="section-envivo" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-            <div class="xl:col-span-8 space-y-4 xl:sticky xl:top-20">
-                <div id="playerContainer" class="relative w-full aspect-video bg-black rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
-                    <video id="tvVideo" class="w-full h-full object-contain bg-black" playsinline autoplay controls controlsList="nodownload"></video>
-                    <img id="adImageBanner" alt="Anuncio" class="hidden w-full h-full object-contain bg-black">
-
-                    <div id="playerFallback" class="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#140e09] via-[#09090c] to-[#050507] p-6 text-center z-10">
-                        <div class="flex items-end gap-1.5 mb-4 h-10">
-                            <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+                    <div class="w-full lg:w-72 xuper-card rounded-2xl p-4 space-y-3 shrink-0">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-orange-400">Catálogo</span>
+                            <span class="px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-300 text-[10px] font-bold">Listo</span>
                         </div>
-                        <h3 id="fallbackTitle" class="text-lg sm:text-xl font-extrabold text-white">Selecciona un canal</h3>
-                        <p id="fallbackSubtitle" class="text-xs text-slate-400 max-w-md mt-1">Soporte HLS (.m3u8), MP4, WebM, audio y banners de anuncio.</p>
-                        <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
-                            <button onclick="retryCurrentChannel()" class="focusable px-4 py-2 rounded-xl bg-brand-gradient text-black text-xs font-extrabold">↻ Reintentar</button>
-                            <button onclick="changeChannelOffset(1)" class="focusable px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold">⏭ Siguiente</button>
-                        </div>
-                    </div>
-
-                    <div class="absolute top-0 inset-x-0 p-3 sm:p-4 bg-gradient-to-b from-black/85 to-transparent flex items-center justify-between gap-2 z-20 pointer-events-none">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span id="playerChannelNum" class="px-2 py-0.5 rounded bg-brand-gradient text-black text-xs font-black shrink-0">0001</span>
-                            <span id="playerChannelName" class="text-xs sm:text-sm font-bold text-white truncate">Canal de Anuncios</span>
-                        </div>
-                        <span class="px-2.5 py-0.5 rounded-full bg-red-600/90 text-white text-[10px] font-extrabold shrink-0">● EN VIVO</span>
-                    </div>
-
-                    <div class="absolute bottom-0 inset-x-0 p-3 sm:p-4 bg-gradient-to-t from-black/95 via-black/70 to-transparent flex flex-wrap items-center justify-between gap-2 z-20">
-                        <div class="flex items-center gap-1.5">
-                            <button onclick="togglePlayPause()" class="focusable px-3 py-1.5 rounded-xl bg-white/15 hover:bg-orange-500 hover:text-black text-white text-xs font-bold">⏯ Play/Pausa</button>
-                            <button onclick="toggleMute()" id="muteBtn" class="focusable px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">🔊 Audio</button>
-                            <button onclick="changeChannelOffset(-1)" class="focusable px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">⏮ CH-</button>
-                            <button onclick="changeChannelOffset(1)" class="focusable px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">⏭ CH+</button>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <button onclick="toggleCurrentFavorite()" id="favCurrentBtn" class="focusable px-3 py-1.5 rounded-xl bg-white/15 hover:bg-amber-500 hover:text-black text-white text-xs font-bold">☆ Favorito</button>
-                            <button onclick="toggleFullscreen()" class="focusable px-3 py-1.5 rounded-xl bg-brand-gradient text-black text-xs font-extrabold">⛶ Pantalla</button>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="bg-white/5 border border-white/5 rounded-xl p-2.5">
+                                <div class="text-[10px] text-slate-400">Canales</div>
+                                <div id="heroTotalChannels" class="text-lg font-black text-white">0</div>
+                            </div>
+                            <div class="bg-white/5 border border-white/5 rounded-xl p-2.5">
+                                <div class="text-[10px] text-slate-400">Películas / Anime</div>
+                                <div id="heroTotalMovies" class="text-lg font-black text-amber-300">0</div>
+                            </div>
                         </div>
                     </div>
                 </div>
+            </section>
 
-                <div class="bg-tvcard border border-white/10 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-orange-400">Programa Actual</p>
-                        <h2 id="epgCurrentProgram" class="text-sm sm:text-base font-extrabold text-white">Canal de Anuncios Oficial</h2>
+            <!-- ==================== SECTION 1: EN VIVO ==================== -->
+            <section id="section-envivo" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                <div class="xl:col-span-8 space-y-4 xl:sticky xl:top-20">
+                    <div id="playerContainer" class="relative w-full aspect-video bg-black rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
+                        <video id="tvVideo" class="w-full h-full object-contain bg-black" playsinline autoplay controls controlsList="nodownload"></video>
+                        <img id="adImageBanner" alt="Anuncio" class="hidden w-full h-full object-contain bg-black">
+
+                        <div id="playerFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#140e09] via-[#09090c] to-[#050507] p-6 text-center z-10">
+                            <div class="flex items-end gap-1.5 mb-4 h-10">
+                                <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+                            </div>
+                            <h3 id="fallbackTitle" class="text-lg sm:text-xl font-extrabold text-white">Señal no disponible</h3>
+                            <p id="fallbackSubtitle" class="text-xs text-slate-400 max-w-md mt-1">Stream caído o bloqueado por CORS.</p>
+                            <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+                                <button onclick="retryCurrentChannel()" class="focusable px-4 py-2 rounded-xl bg-brand-gradient text-black text-xs font-extrabold">↻ Reintentar</button>
+                                <button onclick="changeChannelOffset(1)" class="focusable px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold">⏭ Siguiente</button>
+                            </div>
+                        </div>
+
+                        <div class="absolute top-0 inset-x-0 p-3 sm:p-4 bg-gradient-to-b from-black/85 to-transparent flex items-center justify-between gap-2 z-20 pointer-events-none">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span id="playerChannelNum" class="px-2 py-0.5 rounded bg-brand-gradient text-black text-xs font-black shrink-0">0001</span>
+                                <span id="playerChannelName" class="text-xs sm:text-sm font-bold text-white truncate">Canal de Anuncios</span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full bg-red-600/90 text-white text-[10px] font-extrabold shrink-0">● EN VIVO</span>
+                        </div>
+
+                        <div class="absolute bottom-0 inset-x-0 p-3 sm:p-4 bg-gradient-to-t from-black/95 via-black/70 to-transparent flex flex-wrap items-center justify-between gap-2 z-20">
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="togglePlayPause()" class="focusable px-3 py-1.5 rounded-xl bg-white/15 hover:bg-orange-500 hover:text-black text-white text-xs font-bold">⏯ Play/Pausa</button>
+                                <button onclick="toggleMute()" id="muteBtn" class="focusable px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">🔊 Audio</button>
+                                <button onclick="changeChannelOffset(-1)" class="focusable px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">⏮ CH-</button>
+                                <button onclick="changeChannelOffset(1)" class="focusable px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">⏭ CH+</button>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="toggleCurrentFavorite()" id="favCurrentBtn" class="focusable px-3 py-1.5 rounded-xl bg-white/15 hover:bg-amber-500 hover:text-black text-white text-xs font-bold">☆ Favorito</button>
+                                <button onclick="toggleFullscreen()" class="focusable px-3 py-1.5 rounded-xl bg-brand-gradient text-black text-xs font-extrabold">⛶ Pantalla</button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="text-right">
-                        <p class="text-[11px] text-slate-400" id="epgTimeSlot">24/7</p>
-                        <p class="text-xs font-semibold text-slate-300" id="epgNextProgram">A continuación: Programación continua</p>
+
+                    <div class="bg-tvcard border border-white/10 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-orange-400">Programa Actual</p>
+                            <h2 id="epgCurrentProgram" class="text-sm sm:text-base font-extrabold text-white">Canal de Anuncios Oficial</h2>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[11px] text-slate-400">24/7</p>
+                            <p class="text-xs font-semibold text-slate-300">Programación continua</p>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Guía de Canales (Carga progresiva) -->
-            <div class="xl:col-span-4 xuper-card rounded-3xl p-4 flex flex-col max-h-[680px]">
-                <div class="flex items-center justify-between gap-2 mb-3">
-                    <h3 class="text-sm font-extrabold text-white">📡 Guía de Canales</h3>
-                    <span id="filteredCountBadge" class="px-2.5 py-0.5 rounded-full bg-orange-500/20 border border-orange-500/35 text-orange-300 text-[11px] font-bold">0 canales</span>
+                <!-- Guía de Canales -->
+                <div class="xl:col-span-4 xuper-card rounded-3xl p-4 flex flex-col max-h-[680px]">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h3 class="text-sm font-extrabold text-white">📡 Guía de Canales</h3>
+                        <span id="filteredCountBadge" class="px-2.5 py-0.5 rounded-full bg-orange-500/20 border border-orange-500/35 text-orange-300 text-[11px] font-bold">0 canales</span>
+                    </div>
+
+                    <div class="relative mb-3">
+                        <input id="channelSearchInput" type="text" oninput="handleSearch()" placeholder="Buscar canal, número o categoría..."
+                            class="focusable w-full bg-black/50 border border-white/15 rounded-xl pl-3 pr-8 py-2 text-xs text-white placeholder-slate-500">
+                        <button type="button" onclick="clearSearchInput()" class="absolute right-2.5 top-2 text-xs text-slate-400 hover:text-white">✕</button>
+                    </div>
+
+                    <div id="categoryFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-1"></div>
+                    <div id="channelListContainer" class="flex-1 overflow-y-auto no-scrollbar space-y-2 pr-0.5"></div>
+                    <div id="loadMoreWrap" class="pt-2.5 mt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                        <span id="visibleCountLabel" class="text-[11px] text-slate-400">0 mostrados</span>
+                        <button id="loadMoreBtn" onclick="loadMoreChannels()" class="focusable px-3 py-1.5 rounded-xl bg-white/10 hover:bg-orange-500 hover:text-black text-xs font-bold text-white">Cargar más</button>
+                    </div>
                 </div>
+            </section>
 
-                <div class="relative mb-3">
-                    <input id="channelSearchInput" type="text" oninput="handleSearch()" placeholder="Buscar canal, número o categoría..."
-                        class="focusable w-full bg-black/50 border border-white/15 rounded-xl pl-3 pr-8 py-2 text-xs text-white placeholder-slate-500">
-                    <button type="button" onclick="clearSearchInput()" class="absolute right-2.5 top-2 text-xs text-slate-400 hover:text-white">✕</button>
+            <!-- ==================== SECTION 2: PELÍCULAS & ANIME ==================== -->
+            <section id="section-movies" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                        <span class="text-brand-gradient">🎬</span> Películas & Anime
+                    </h2>
+                    <span id="moviesCountBadge" class="px-2.5 py-1 rounded-full bg-white/10 text-xs font-bold text-slate-300">0 títulos</span>
                 </div>
+                <div id="moviesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"></div>
+            </section>
 
-                <div id="categoryFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-1"></div>
-                <div id="channelListContainer" class="flex-1 overflow-y-auto no-scrollbar space-y-2 pr-0.5"></div>
-                <div id="loadMoreWrap" class="pt-2.5 mt-2 border-t border-white/10 flex items-center justify-between gap-2">
-                    <span id="visibleCountLabel" class="text-[11px] text-slate-400">0 mostrados</span>
-                    <button id="loadMoreBtn" onclick="loadMoreChannels()" class="focusable px-3 py-1.5 rounded-xl bg-white/10 hover:bg-orange-500 hover:text-black text-xs font-bold text-white">Cargar más</button>
+            <!-- ==================== SECTION 3: FAVORITOS ==================== -->
+            <section id="section-favorites" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                        <span class="text-amber-400">⭐</span> Mis Canales Favoritos
+                    </h2>
+                    <span id="favoritesCountBadge" class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">0 favoritos</span>
                 </div>
-            </div>
-        </section>
-
-        <!-- ==================== SECTION 2: PELÍCULAS & ANIME ==================== -->
-        <section id="section-movies" class="hidden space-y-4">
-            <div class="flex items-center justify-between">
-                <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
-                    <span class="text-brand-gradient">🎬</span> Películas & Anime
-                </h2>
-                <span id="moviesCountBadge" class="px-2.5 py-1 rounded-full bg-white/10 text-xs font-bold text-slate-300">0 títulos</span>
-            </div>
-            <div id="moviesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"></div>
-        </section>
-
-        <!-- ==================== SECTION 3: FAVORITOS ==================== -->
-        <section id="section-favorites" class="hidden space-y-4">
-            <div class="flex items-center justify-between">
-                <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
-                    <span class="text-amber-400">⭐</span> Mis Canales Favoritos
-                </h2>
-                <span id="favoritesCountBadge" class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">0 favoritos</span>
-            </div>
-            <div id="favoritesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
-        </section>
+                <div id="favoritesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+            </section>
         </div>
     </main>
 
-    <!-- ==================== MODAL: ADMIN (PIN 199116) ==================== -->
+    <!-- ==================== MODAL: INSTALAR APP (ANDROID / SMART TV) ==================== -->
+    <div id="installAppModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="bg-tvcard border border-orange-500/35 rounded-3xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold text-white">Instalar RACEIKEL.TV</h3>
+                    <p id="installDeviceLabel" class="text-xs text-orange-300">Detectando dispositivo...</p>
+                </div>
+                <button onclick="closeInstallModal()" class="focusable w-8 h-8 rounded-full bg-white/10 hover:bg-red-500 text-white flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2">
+                <div class="text-xs font-extrabold text-white">📱 Teléfono / Tablet Android (PWA)</div>
+                <p class="text-[11px] text-slate-400">Instala RACEIKEL.TV en tu pantalla de inicio en un clic.</p>
+                <button onclick="installAndroidPWA()" class="focusable w-full py-2.5 rounded-xl bg-brand-gradient text-black font-extrabold text-xs">⚡ Instalar en Android</button>
+            </div>
+
+            <div class="bg-black/35 border border-orange-500/30 rounded-2xl p-4 space-y-2.5">
+                <div class="text-xs font-extrabold text-white">📺 Smart TV / Android TV / TV Box (APK)</div>
+                <p class="text-[11px] text-slate-400">Configura tu enlace real de GitHub Releases para evitar el 404 y descargar en Downloader o TV.</p>
+                <div class="flex gap-2">
+                    <input id="customApkUrlInput" type="url" placeholder="https://github.com/raceikel91-ux/raceikel-tv/releases/download/v1.0.0/RACEIKEL-TV.apk"
+                        class="focusable flex-1 bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+                    <button onclick="saveCustomApkUrl()" class="focusable px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white">Guardar</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button onclick="downloadSmartTVAPK()" class="focusable py-2 px-3 rounded-xl bg-orange-500/20 border border-orange-500/50 text-orange-200 font-extrabold text-xs">⬇ Descargar APK</button>
+                    <button onclick="copyApkUrl()" class="focusable py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs">📋 Copiar URL</button>
+                    <button onclick="downloadApkManifestBundle()" class="focusable py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs">📦 Config APK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADMIN ==================== -->
     <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-4">
         <div class="bg-tvcard border border-orange-500/35 rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
             <div class="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-tvsurface shrink-0">
@@ -353,7 +389,7 @@
                     <div class="w-9 h-9 rounded-xl bg-brand-gradient flex items-center justify-center text-black font-bold text-lg">🔐</div>
                     <div>
                         <h3 class="text-sm sm:text-base font-extrabold text-white">Panel de Administrador</h3>
-                        <p id="syncStatusText" class="text-[11px] text-slate-400">IndexedDB activo • Canal #0001 protegido</p>
+                        <p class="text-[11px] text-slate-400">IndexedDB activo • Canal #0001 protegido</p>
                     </div>
                 </div>
                 <button onclick="closeAdminModal()" class="focusable w-8 h-8 rounded-full bg-white/10 hover:bg-red-500 text-white flex items-center justify-center">✕</button>
@@ -362,7 +398,7 @@
             <div id="adminLockScreen" class="p-6 sm:p-10 flex flex-col items-center justify-center text-center">
                 <div class="w-16 h-16 rounded-2xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-3xl mb-4">🔑</div>
                 <h4 class="text-xl font-bold text-white mb-1">Acceso Restringido</h4>
-                <p class="text-xs text-slate-400 mb-5">Ingresa la clave PIN para administrar anuncios, M3U y escáner.</p>
+                <p class="text-xs text-slate-400 mb-5">Ingresa tu clave PIN para administrar anuncios, M3U y escáner.</p>
                 <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-xs">
                     <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Clave PIN"
                         onkeydown="if(event.key==='Enter') unlockAdminPanel()"
@@ -378,11 +414,11 @@
                         <button id="adminTabChannelsBtn" onclick="switchAdminTab('channels')" class="focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10">📡 Canales & M3U</button>
                         <button id="adminTabMoviesBtn" onclick="switchAdminTab('movies')" class="focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10">🎬 Películas & Anime</button>
                     </div>
-                    <button onclick="confirmClearDatabase()" class="focusable shrink-0 px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-300 text-xs font-bold">🗑 Limpiar DB</button>
+                    <button onclick="resetToDefaults()" class="focusable shrink-0 px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-300 text-xs font-bold">🗑 Limpiar DB</button>
                 </div>
 
                 <div class="flex-1 overflow-y-auto no-scrollbar p-4 sm:p-5 space-y-5">
-                    <!-- TAB ANUNCIOS (#0001) -->
+                    <!-- TAB 1: ANUNCIOS (#0001) -->
                     <div id="adminTabAds" class="space-y-4">
                         <div class="bg-black/30 border border-orange-500/30 rounded-2xl p-4 space-y-3">
                             <div class="flex items-center justify-between">
@@ -401,7 +437,7 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <label class="focusable px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer">
                                     📤 Subir video (hasta 100 MB) o imagen
-                                    <input id="adFileInput" type="file" accept="video/*,image/*" class="hidden" onchange="handleAdFileUpload(event)">
+                                    <input type="file" accept="video/*,image/*" class="hidden" onchange="handleAdFileUpload(event)">
                                 </label>
                                 <label class="flex items-center gap-2 text-xs text-slate-300">
                                     <input id="adCompressToggle" type="checkbox" checked class="accent-orange-500">
@@ -416,7 +452,7 @@
 
                             <div id="adCompressProgressWrap" class="hidden space-y-1">
                                 <div class="flex justify-between text-[11px] text-orange-300">
-                                    <span id="adCompressStatus">Comprimiendo video...</span>
+                                    <span>Comprimiendo video...</span>
                                     <span id="adCompressPercent">0%</span>
                                 </div>
                                 <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
@@ -430,20 +466,20 @@
                                 <span id="adPreviewEmpty" class="text-xs text-slate-500">Vista previa del anuncio</span>
                             </div>
 
-                            <div class="flex flex-wrap items-center justify-end gap-2">
+                            <div class="flex justify-end">
                                 <button onclick="saveAndPublishAnnouncement()" class="focusable px-5 py-2 rounded-xl bg-brand-gradient text-black font-extrabold text-xs">🚀 Guardar y Publicar Anuncio</button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- TAB CANALES & M3U -->
+                    <!-- TAB 2: CANALES & M3U -->
                     <div id="adminTabChannels" class="hidden space-y-4">
                         <div class="bg-black/30 border border-white/10 rounded-2xl p-4 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <h4 class="text-sm font-extrabold text-white">📥 Integrar Listas M3U (sin borrar existentes)</h4>
                                 <div class="flex items-center gap-2">
-                                    <button id="scanChannelsBtn" onclick="scanAndCleanChannels()" class="focusable px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold">🩺 Escanear y Limpiar</button>
-                                    <button id="integrateAllBtn" onclick="integrateAllPresets()" class="focusable px-3 py-1.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-orange-300 text-xs font-bold">⚡ Integrar Todas</button>
+                                    <button onclick="scanAndCleanChannels()" class="focusable px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">🩺 Escanear y Limpiar</button>
+                                    <button id="integrateAllBtn" onclick="integrateAllPresets()" class="focusable px-3 py-1.5 rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-300 text-xs font-bold">⚡ Integrar Todas</button>
                                 </div>
                             </div>
                             <div id="integrateAllProgressWrap" class="hidden space-y-1">
@@ -464,15 +500,6 @@
                                 📄 Subir archivo local .m3u / .m3u8 (integrar)
                                 <input type="file" accept=".m3u,.m3u8,.txt" class="hidden" onchange="handleM3UFileUpload(event)">
                             </label>
-                            <div id="scanProgressWrap" class="hidden space-y-1">
-                                <div class="flex justify-between text-[11px] text-emerald-300">
-                                    <span id="scanStatusLabel">Escaneando canales...</span>
-                                    <span id="scanStatsLabel">0/0</span>
-                                </div>
-                                <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
-                                    <div id="scanBar" class="h-full bg-emerald-400 transition-all" style="width:0%"></div>
-                                </div>
-                            </div>
                         </div>
 
                         <div class="bg-black/25 border border-white/10 rounded-2xl p-4 space-y-2.5">
@@ -484,7 +511,7 @@
                         </div>
                     </div>
 
-                    <!-- TAB PELÍCULAS & ANIME -->
+                    <!-- TAB 3: PELÍCULAS & ANIME -->
                     <div id="adminTabMovies" class="hidden space-y-4">
                         <div class="bg-black/25 border border-white/10 rounded-2xl p-4 space-y-3">
                             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Agregar Película o Anime</h4>
@@ -493,25 +520,12 @@
                                 <input id="admMvGenre" type="text" placeholder="Categoría (ej: Anime, Acción)" class="focusable bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
                                 <input id="admMvYear" type="text" placeholder="Año (ej: 2026)" class="focusable bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
                                 <input id="admMvUrl" type="url" placeholder="URL Video (.mp4 / .m3u8)" class="focusable bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
-                                <textarea id="admMvSynopsis" rows="2" placeholder="Sinopsis" class="focusable bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white sm:col-span-2"></textarea>
                             </div>
                             <button onclick="adminAddSingleMovie()" class="focusable px-4 py-2 rounded-xl bg-brand-gradient text-black font-extrabold text-xs">+ Agregar Título</button>
                         </div>
                         <div id="adminMoviesList" class="max-h-56 overflow-y-auto no-scrollbar space-y-1.5"></div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL: CONFIRMAR LIMPIAR DB ==================== -->
-    <div id="confirmClearModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
-        <div class="bg-tvcard border border-red-500/35 rounded-3xl max-w-sm w-full p-5 space-y-4 text-center shadow-2xl">
-            <h3 class="text-base font-extrabold text-white">¿Limpiar Base de Datos?</h3>
-            <p class="text-xs text-slate-300">Se restaurará el canal de anuncios #0001 y el catálogo inicial.</p>
-            <div class="flex items-center justify-center gap-2">
-                <button onclick="closeConfirmClearModal()" class="focusable px-4 py-2 rounded-xl bg-white/10 text-xs font-bold text-white">Cancelar</button>
-                <button onclick="executeClearDatabase()" class="focusable px-4 py-2 rounded-xl bg-red-600 text-xs font-extrabold text-white">Sí, limpiar</button>
             </div>
         </div>
     </div>
@@ -525,11 +539,10 @@
 
     <script>
         const ADMIN_PIN = '199116';
+        const APK_DIRECT_URL = 'https://github.com/raceikel91-ux/raceikel-tv/releases/download/v1.0.0/RACEIKEL-TV.apk';
         const PAGE_SIZE = 30;
-        const DB_NAME = 'RasecarlTV_DB';
+        const DB_NAME = 'RaceikelTV_DB';
         const DB_VERSION = 1;
-        const FETCH_TIMEOUT_MS = 9000;
-        const DEFAULT_AUTO_M3U_URL = 'https://iptv-org.github.io/iptv/categories/movies.m3u';
 
         const PRESET_M3U_LISTS = [
             { name: 'Telechancho Infinity', url: 'https://telechancho.github.io/telechancho-iptv/telechancho-infinity.m3u', icon: '📺' },
@@ -561,7 +574,7 @@
             { name: 'Un Jefe en Pañales', url: 'https://mametchikitty.github.io/Listas-IPTV/jefe-en-pañales.m3u', icon: '🍼' },
             { name: 'Passion Wii Streaming', url: 'http://gluvu.atspace.cc/Passion%20Wii%20Streaming', icon: '🎮' },
             { name: 'Passion Wii Zona Kids', url: 'http://gluvu.atspace.cc/Zona%20Kids', icon: '🧸' },
-            { name: 'IPTV-ORG Movies', url: DEFAULT_AUTO_M3U_URL, icon: '🎬' }
+            { name: 'IPTV-ORG Movies', url: 'https://iptv-org.github.io/iptv/categories/movies.m3u', icon: '🎬' }
         ];
 
         const ANNOUNCEMENT_DEFAULT = {
@@ -569,21 +582,10 @@
             num: '0001',
             name: '📢 Anuncios RACEIKEL.TV',
             category: 'Anuncios',
-            logo: '',
-            adType: 'video',
             program: 'Canal oficial de anuncios y novedades',
-            nextProgram: 'Programación continua',
-            timeSlot: '24/7',
-            progress: 100,
             isAnnouncement: true,
             url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
         };
-
-        const DEFAULT_CHANNELS = [
-            { ...ANNOUNCEMENT_DEFAULT },
-            { id: 2, num: '0002', name: 'RACEIKEL Movies HD', category: 'Movies', logo: '', program: 'Estreno 24/7', nextProgram: 'Cine', timeSlot: '24/7', progress: 60, url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' },
-            { id: 3, num: '0003', name: 'RACEIKEL Anime Live', category: 'Anime', logo: '', program: 'Maratón Anime', nextProgram: 'OVA', timeSlot: '24/7', progress: 45, url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8' }
-        ];
 
         const AMAGI_STARTER_M3U = `#EXTM3U
 #EXTINF:0,24hours Movies
@@ -592,563 +594,169 @@ https://muxip-24hoursmovies-klowdtv.amagi.tv/playlist.m3u8
 https://amg00684-accuweatherinc-accuweather-stirr-69yvl.amagi.tv/playlist.m3u8
 #EXTINF:0,Action Hollywood Movies
 https://actionhollywood-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,Agora TV
-https://agoratv-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,AllReal TV
-https://banijay-allreal-lg-us.amagi.tv/playlist.m3u8
-#EXTINF:0,Amazing TV
-https://amg01646-amazingmediagro-amazingtv-ono-dsdaw.amagi.tv/playlist.m3u8
-#EXTINF:0,ANC Global News Philippines
-https://ancglobal-abscbn-ono.amagi.tv/playlist.m3u8
-#EXTINF:0,Are We There Yet
-https://lionsgate-arewethereyet-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,Atmosphere News
-https://atmosphere-atmosphere-news.amagi.tv/playlist.m3u8
-#EXTINF:0,AWE
-https://awe-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,AWE Encore
-https://aweencore-tcl.amagi.tv/playlist.m3u8
-#EXTINF:0,Baywatch
-https://baywatch-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,Bein Sports
-https://redbox-beinsports-xumo.amagi.tv/playlist.m3u8
 #EXTINF:0,Bein Sports Xtra
 https://bein-xtra-roku-us.amagi.tv/playlist.m3u8
-#EXTINF:0,Bite
-https://parademedia-bite-distro.amagi.tv/playlist.m3u8
-#EXTINF:0,Bite Food Channel
-https://bite-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Black News Channel
-https://blacknewschannel-amazon.amagi.tv/playlist.m3u8
-#EXTINF:0,Bloody Disgusting
-https://bloodydisgusting-tcl.amagi.tv/playlist.m3u8
 #EXTINF:0,Bob Ross Channel
 https://cinedigm-bobross-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Bon appetit
-https://bonappetit-roku-us.amagi.tv/playlist.m3u8
-#EXTINF:0,Boston 25 News
-https://amg00327-boston-25-news-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,BratTV
-https://brat-tcl.amagi.tv/playlist.m3u8
-#EXTINF:0,Buzzr Gameshow TV
-https://buzzr-samsungus.amagi.tv/playlist.m3u8
-#EXTINF:0,California Music Channel
-https://cmc-ono.amagi.tv/playlist.m3u8
-#EXTINF:0,Carbon Outdoor TV
-https://carbontv-gb-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Caught In Providence
-https://amg00353-lionsgate-caughtinprovidence-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,Chicken Soup for the Soul
-https://chickensoup-selecttv.amagi.tv/playlist.m3u8
-#EXTINF:0,ChiveTV
-https://chivetv-localnow.amagi.tv/playlist.m3u8
-#EXTINF:0,CineLife
-https://magnolia-cinelife.amagi.tv/playlist.m3u8
-#EXTINF:0,Circle Country Music
-https://circle-samsung.amagi.tv/playlist.m3u8
-#EXTINF:0,Classic Rerun TV
-https://classicreruntv-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,Clubbing TV
-https://clubbingtv-oando.amagi.tv/playlist.m3u8
-#EXTINF:0,Combat GO Martial Arts TV
-https://combatgo-stirr.amagi.tv/playlist.m3u8
-#EXTINF:0,Comedy
-https://comedy-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,Comedy Dynamics
-https://cinedigm-comedydynamics-lg-us.amagi.tv/playlist.m3u8
-#EXTINF:0,Comedy Hub
-https://uksono1-samsunguk.amagi.tv/playlist.m3u8
-#EXTINF:0,CON TV Anime
-https://contvanime-tcl.amagi.tv/playlist.m3u8
-#EXTINF:0,Country Music Network
-https://amg01201-cinedigmenterta-countrynetwork-rokuus-170fx.amagi.tv/playlist.m3u8
-#EXTINF:0,Crackle
-https://crackle-chickensoupforthesoul-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Crackle Classics
-https://crackleclassics-selecttv.amagi.tv/playlist.m3u8
-#EXTINF:0,Crackle PG13
-https://cracklepg13-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,Crackle Plus
-https://amg00540-crackleplusllc-soupforsoul-stirr-8vvmq.amagi.tv/playlist.m3u8
-#EXTINF:0,Craction TV
-https://cractiontv-samsunguk.amagi.tv/playlist.m3u8
-#EXTINF:0,CrimeTime
-https://amg00090-bamcanada-crimetime-rokuca-i3v64.amagi.tv/playlist.m3u8
-#EXTINF:0,Curiosity Africa
-https://curiosity-africa.amagi.tv/playlist.m3u8
-#EXTINF:0,Dark Matter TV
-https://darkmatter-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,Deal Or No Deal
-https://banijay-dealornodeal-lg-us.amagi.tv/playlist.m3u8
-#EXTINF:0,Demand Africa
-https://demandafrica-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,DigiTV
-https://amg01443-netxholdingsllc-digitv200-ono-zzfy4.amagi.tv/playlist.m3u8
-#EXTINF:0,Docurama
-https://docurama-distro.amagi.tv/playlist.m3u8
-#EXTINF:0,Dove Channel
-https://cinedigm-dovenow-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Dust TV
-https://dust-stirr.amagi.tv/playlist.m3u8
-#EXTINF:0,EDGEsport TV
-https://edgesport-samsungus.amagi.tv/playlist.m3u8
-#EXTINF:0,El Ray Entertainment
-https://cinedigm-elrey-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Elvis Presley Channel
-https://amg01201-cinedigmenterta-elvispresley-xumo-wukp3.amagi.tv/playlist.m3u8
-#EXTINF:0,Escape to Nature Wild Earth
-https://amg01290-escapetonature-wildearth-samsungbr-lrpjr.amagi.tv/playlist.m3u8
-#EXTINF:0,Esports TV
-https://estv-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Euronews
-https://alchimie-euronews-uk-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,EVRGRN
-https://evrgn-localnow.amagi.tv/playlist.m3u8
-#EXTINF:0,Explore TV
-https://alchimie-explorebytvplayer-uk-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Fantawild Animation
-https://cinedigm-fantawild-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,Fear Factor
-https://banijay-fearfactor-lg-us.amagi.tv/playlist.m3u8
-#EXTINF:0,Fox LiveNOW
-https://fox-foxnewsnow-vizio.amagi.tv/playlist.m3u8
-#EXTINF:0,Fox Soul
-https://amg00488-foxdigital-foxsoul-stirr-qb4nf.amagi.tv/playlist.m3u8
 #EXTINF:0,Fox Weather
 https://foxweather-amazonnews.amagi.tv/playlist.m3u8
-#EXTINF:0,Fuse Backstage
-https://fuse-backstage-roku.amagi.tv/playlist.m3u8
-#EXTINF:0,Fuse Beats
-https://fuse-beats-roku.amagi.tv/playlist.m3u8
-#EXTINF:0,Fuse Sweat
-https://fuse-sweat-oando.amagi.tv/playlist.m3u8
-#EXTINF:0,Fuse XL
-https://fusexl-plex.amagi.tv/playlist.m3u8
-#EXTINF:0,FuseBEAT
-https://xumo-fusebeats.amagi.tv/playlist.m3u8
-#EXTINF:0,Grvty
-https://grvty-selecttv.amagi.tv/playlist.m3u8
-#EXTINF:0,Gunpowder Alter
-https://amg00219-gunpowder-alter-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,Gunpowder Dust
-https://gunpowder-dust-brightcove.amagi.tv/playlist.m3u8
-#EXTINF:0,Gusto Food TV
-https://amg01077-gusto-gustous-distro.amagi.tv/playlist.m3u8
-#EXTINF:0,HappyKids
-https://happykids-roku.amagi.tv/playlist.m3u8
-#EXTINF:0,HappyKids Junior
-https://happykidsjunior-vizio.amagi.tv/playlist.m3u8
-#EXTINF:0,HappyKids TV
-https://amg00108-futuretoday-happykids-rokuus-veppk.amagi.tv/playlist.m3u8
-#EXTINF:0,Hardknocks
-https://muxip-hardknocks-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,Haunt TV
-https://bamca-haunttv-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,HNC Sports
-https://hncfree-samsung-uk.amagi.tv/playlist.m3u8
-#EXTINF:0,Holiday Channel
-https://holiday-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,Homeful
-https://bam-homeful-usa-lg-us.amagi.tv/playlist.m3u8
-#EXTINF:0,Horror Machine
-https://naviofrequency-horrormachine-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,Humanity Documentaries
-https://alchimie-humanity-documentaries-uk-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,HuntStream
-https://huntstream-viewlift.amagi.tv/playlist.m3u8
-#EXTINF:0,iFood.tv
-https://ft-ifood-roku.amagi.tv/playlist.m3u8
 #EXTINF:0,IGN Video Games
 https://ign-plex.amagi.tv/playlist.m3u8
-#EXTINF:0,Insight TV
-https://insighttv-samsung-us.amagi.tv/playlist.m3u8
-#EXTINF:0,InTrouble TV
-https://introuble-samsung.amagi.tv/playlist.m3u8
-#EXTINF:0,Jack Hannah Channel
-https://jackhannah-vizio.amagi.tv/playlist.m3u8
-#EXTINF:0,Jamie Oliver Channel
-https://jamieoliver-xumo.amagi.tv/playlist.m3u8
-#EXTINF:0,Justice
-https://justice-avod.amagi.tv/playlist.m3u8
-#EXTINF:0,KING Seattle
-http://51.161.118.146:8080/ISG03_NBC_SEATTLE_WA_KING/video.m3u8
-#EXTINF:0,KIRO Seattle News
-https://cmg-kirobreakingnews-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,KIRO Seattle Now
-https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00327-coxmediagroup-kironow-ono/playlist.m3u8
-#EXTINF:0,KIRO Seattle Live TV
-https://amg00327-kiro-seattle-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,Kitchen Nightmares
-https://kitchennightmares-samsung.amagi.tv/playlist.m3u8
-#EXTINF:0,KOKI News Tulsa
-https://cmg-kokibreakingnews-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,L'atelier des Chefs
-https://alchimie-ateliersdeschefs-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Law and Crime
-https://lawandcrime-tcl.amagi.tv/playlist.m3u8
-#EXTINF:0,Lego Channel
-https://amg00108-futuretoday-legochannel-rokuus-6xkj4.amagi.tv/playlist.m3u8
-#EXTINF:0,Lonestar Westerns
-https://cinedigm-lonestar-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Love Nature
-https://lovenatureus-eng-plex.amagi.tv/playlist.m3u8
-#EXTINF:0,MMA TV
-https://alchimie-mmatv-samsung.amagi.tv/playlist.m3u8
-#EXTINF:0,Mob Tv
-https://mobtv-lg-eu.amagi.tv/playlist.m3u8
-#EXTINF:0,Moonbug Kids TV
-https://moonbug-rokuus.amagi.tv/playlist.m3u8
-#EXTINF:0,MotoSport TV
-https://alchimie-motosport-tv-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:0,Movie Sphere
-https://amg00353-lionsgate-moviesphere-rokuus-w763b.amagi.tv/playlist.m3u8
-#EXTINF:0,Moviedome
-https://kochmedia-moviedome-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Moviedome Family
-https://kochmedia-moviedomefamily-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Movies Central
-https://alchimie-moviecentralbytvplayer-uk-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Movies4Free
-https://movies4free-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,MST3K
-https://mst3k-localnow.amagi.tv/playlist.m3u8
-#EXTINF:0,MyTime Movie Network
-https://appletree-mytimeuk-samsung.amagi.tv/playlist.m3u8
-#EXTINF:0,naviofequency campusloresports
-https://naviofequency-campusloresports.amagi.tv/playlist.m3u8
-#EXTINF:0,Newsmax
-https://newsmax-plex.amagi.tv/playlist.m3u8
-#EXTINF:0,Nosey Talk Shows
-https://realnosey-lg-us.amagi.tv/playlist.m3u8
-#EXTINF:0,Now 70s Music
-https://lightningnow70-samsungau.amagi.tv/playlist.m3u8
-#EXTINF:0,Now 80s Music
-https://lightningnow80-samsungau.amagi.tv/playlist.m3u8
-#EXTINF:0,Now 90s Music
-https://lightningnow90-samsungau.amagi.tv/playlist.m3u8
-#EXTINF:0,OAN
-https://oan-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,OAN Plus
-https://oan-plus-tcl.amagi.tv/playlist.m3u8
-#EXTINF:0,oFive
-https://ofive-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,ONE Get Fit TV
-https://onegetfit-distro.amagi.tv/playlist.m3u8
-#EXTINF:0,Origin Sports
-https://raycoms-originsports.amagi.tv/playlist.m3u8
-#EXTINF:0,Outdoor America
-https://muxip-outdooramerica-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,Outside TV
-https://outsidetv-oando.amagi.tv/playlist.m3u8
-#EXTINF:0,Pac12 Sports TV
-https://pac12-localnow.amagi.tv/playlist.m3u8
 #EXTINF:0,PBS
 https://pbs-samsunguk.amagi.tv/playlist.m3u8
-#EXTINF:0,PeopleTV
-https://peopletv-str.amagi.tv/playlist.m3u8
-#EXTINF:0,Petclub
-https://petclub-samsungaus.amagi.tv/playlist.m3u8
-#EXTINF:0,Players TV
-https://playerstv-roku-us.amagi.tv/playlist.m3u8
-#EXTINF:0,pocket.watch Kids TV
-https://pocketwatch-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,Popcornflix Movies
-https://popcornflix-plex.amagi.tv/playlist.m3u8
-#EXTINF:0,Popstar TV
-https://popstar-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,PopSugar
-https://groupnine-popsugar-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Popsugar Active Workouts
-https://popsuger-plex.amagi.tv/playlist.m3u8
-#EXTINF:0,Pulse
-https://lightning-pulse-samsungau.amagi.tv/playlist.m3u8
-#EXTINF:0,Pursuit Outdoor Channel
-https://pursuitup-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,Quietude Relaxation TV
-https://naviofrequency-quietude4k-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,Qwest Classical Music
-https://qwest-classic-plex.amagi.tv/playlist.m3u8
-#EXTINF:0,Qwest Jazz Music
-https://qwest-jazz-plex.amagi.tv/playlist.m3u8
-#EXTINF:0,Qwest Mix Music
-https://qwest-mix-plex.amagi.tv/playlist.m3u8
-#EXTINF:0,Racing America
-https://racingamerica-plex.amagi.tv/playlist.m3u8
-#EXTINF:0,Real Crime TV
-https://lds-realcrimebeta-rakuten.amagi.tv/playlist.m3u8
 #EXTINF:0,Real Madrid TV
 https://cinedigm-rmtv-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Real Stories
-https://realstories-samsung-uk.amagi.tv/playlist.m3u8
-#EXTINF:0,Real Wild
-https://lds-realwild-vizio.amagi.tv/playlist.m3u8
-#EXTINF:0,Rewind 80s and 90s TV
-https://redbox-rewind-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Rialto
-https://rialto-rialto-samsungaustralia.amagi.tv/playlist.m3u8
-#EXTINF:0,Rockbot
-https://img-rockbot.amagi.tv/playlist.m3u8
-#EXTINF:0,Rotten Tomatoes
-https://rottentomatoes-roku.amagi.tv/playlist.m3u8
-#EXTINF:0,Rush TV
-https://rush-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,Ryan and Friends Kids TV
-https://ryanandfriends-samsungau.amagi.tv/playlist.m3u8
-#EXTINF:0,Salem News Channel
-https://snc-ono.amagi.tv/playlist.m3u8
-#EXTINF:0,Samuel Goldwyn Classics
-https://samuelgoldwyn-classic-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,Samuel Goldwyn Films
-https://samuelgoldwyn-films-klowdtv.amagi.tv/playlist.m3u8
 #EXTINF:0,Sci-Fi
 https://sci-fi-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,Sensical Kids TV
-https://sensical2up-oando.amagi.tv/playlist.m3u8
-#EXTINF:0,ShortsTV
-https://shortstv-fast-uk-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Shoutfactory Carol Burnett Show
-https://amg00163-shoutfactory-carolburnett-rokuus-umv5h.amagi.tv/playlist.m3u8
-#EXTINF:0,Shoutfactory Johnny Carson
-https://amg00163-sf-johnnycarson-vidgo.amagi.tv/playlist.m3u8
-#EXTINF:0,Shoutfactory MST3K
-https://amg00163-shoutfactory-mst3k-rokuus-2056b.amagi.tv/playlist.m3u8
-#EXTINF:0,Shoutfactory TV
-https://shoutfactory-localnow.amagi.tv/playlist.m3u8
-#EXTINF:0,Sightline Military TV
-https://naviofrequency-sightline-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,Smithsonian Channel
-https://smithsonianaus-samsungau.amagi.tv/playlist.m3u8
-#EXTINF:0,Sofy.tv Shortfilms
-https://sofytv-tcl.amagi.tv/playlist.m3u8
-#EXTINF:0,SoReal TV
-https://cinedigm-soreal-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Spark TV
-https://sparktv-vewd.amagi.tv/playlist.m3u8
-#EXTINF:0,Spartan TV
-https://spartantv-tcl.amagi.tv/playlist.m3u8
-#EXTINF:0,SportsGrid
-https://sportsgrid-plex.amagi.tv/playlist.m3u8
-#EXTINF:0,Spotlight TV
-https://redbox-spotlight-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Studio71 Craftistry
-https://studio71-craftistry-vizio.amagi.tv/playlist.m3u8
-#EXTINF:0,Supermarket Sweep
-https://amg00145-letsplayinc-supermarketswep-xumo-59bvy.amagi.tv/playlist.m3u8
-#EXTINF:0,Surf World TV
-https://alchimie-surfworldtv-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Talkradio TV UK
-https://newsuk-talkradiotv-brightcove.amagi.tv/playlist.m3u8
-#EXTINF:0,Tastemade AUS
-https://tastemade-aus-tmina-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:0,Tastemade CAN
-https://tastemade-roku-can.amagi.tv/playlist.m3u8
-#EXTINF:0,Tastemade US
-https://tastemade-roku-us.amagi.tv/playlist.m3u8
-#EXTINF:0,Tayo Kids TV
-https://tayo-lyd-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,TD Ameritrade
-https://tdameritrade-amazon.amagi.tv/playlist.m3u8
-#EXTINF:0,TeleRadyo Philippines
-https://teleradyo-abscbn-ono.amagi.tv/playlist.m3u8
-#EXTINF:0,Tennis Channel
-https://tennischannel-intl-samsung-uk.amagi.tv/playlist.m3u8
-#EXTINF:0,Tern TV
-https://tern-digicom.amagi.tv/playlist.m3u8
-#EXTINF:0,The Africa Channel
-https://amg00017-theafricachannel-demandafrica-rokuca-l034p.amagi.tv/playlist.m3u8
-#EXTINF:0,The Design Network
-https://thedesignnetwork-pluto.amagi.tv/playlist.m3u8
-#EXTINF:0,The First
-https://thefirst-freecast.amagi.tv/playlist.m3u8
-#EXTINF:0,The Only Way Is Essex
-https://cinedigm-theonlywayisessex-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,The Price Is Right
-https://thepriceisright-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,The Recount TV
-https://amg01288-therecount-therecount-rokuca-mnsoe.amagi.tv/playlist.m3u8
-#EXTINF:0,The Whistleblower
-https://thewhistleblower-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Ticker News
-https://tickernews-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,Timeline
-https://lds-timeline-plex.amagi.tv/playlist.m3u8
-#EXTINF:0,Timeline TV
-https://timeline-samsung-uk.amagi.tv/playlist.m3u8
-#EXTINF:0,TokuSHOUTsu
-https://tokushoutsu-theta.amagi.tv/playlist.m3u8
-#EXTINF:0,Total Crime
-https://bam-totalcrime-lg-us.amagi.tv/playlist.m3u8
-#EXTINF:0,Trace sports
-https://lightning-tracesport-samsungau.amagi.tv/playlist.m3u8
-#EXTINF:0,Trace Sportstars
-https://trace-sportstars-tcl.amagi.tv/playlist.m3u8
-#EXTINF:0,Trace Urban
-https://trace-urban-lg-uk.amagi.tv/playlist.m3u8
-#EXTINF:0,Truli TV
-https://truli-selecttv.amagi.tv/playlist.m3u8
-#EXTINF:0,TYT Network
-https://tyt-comcast-us.amagi.tv/playlist.m3u8
-#EXTINF:0,Unbeaten TV
-https://inverleigh-unbeaten-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,Universcine
-https://universcine-samsungfre.amagi.tv/playlist.m3u8
-#EXTINF:0,UpTV Aspire
-https://uptv-aspiretvlife-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,USA Today News
-https://usatodaynews-stirr.amagi.tv/playlist.m3u8
-#EXTINF:0,USA Today Sports
-https://usatodaysports-stirr.amagi.tv/playlist.m3u8
-#EXTINF:0,VennTV
-https://venntv-localnow.amagi.tv/playlist.m3u8
-#EXTINF:0,Vice TV
-https://vicefastone-roku.amagi.tv/playlist.m3u8
-#EXTINF:0,VivaldiTV Orchestra
-https://mezzo-vivalditv-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Vizio Fork And Flight Channel
-https://amg00346-vizioinc-forkandflight-vizious-12hjt.amagi.tv/playlist.m3u8
-#EXTINF:0,Vizio TV
-https://vizio-home-vizio.amagi.tv/playlist.m3u8
-#EXTINF:0,W4free Movies
-https://w4freemovies-samsunguk.amagi.tv/playlist.m3u8
-#EXTINF:0,Wannasee
-https://thema-wannasee-lg-uk.amagi.tv/playlist.m3u8
-#EXTINF:0,Wanted Dead Or Alive redbox
-https://amg00353-lionsgate-wanteddeadoralive-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,War and Westerns TV
-https://redbox-warandwesterns-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Waypoint Outdoor TV
-https://waypointtv-lg-us.amagi.tv/playlist.m3u8
-#EXTINF:0,WFTV 9 Orlando
-https://amg00327-wftv-9-orlando-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,WFTV News Orlando
-https://cmg-wftvbreakingnews-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,WFXT News Boston
-https://cmg-wfxtbreakingnews-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,WHBQ News Memphis
-https://cmg-whbqbreakingnews-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,WHIO 7 Dayton
-https://amg00273-whio-dayton-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,WHIO News Dayton
-https://cmg-whiobreakingnews-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,Whistle Sports TV
-https://whistletv-tcl.amagi.tv/playlist.m3u8
-#EXTINF:0,Wild Earth TV
-https://wildearth-adsfree-ono.amagi.tv/playlist.m3u8
-#EXTINF:0,WION South Asian News
-https://wion-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,Wipeout Xtra
-https://banijay-wipeoutxtra-lg-us.amagi.tv/playlist.m3u8
-#EXTINF:0,Wired2Fish
-https://wire2fish-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:0,WJAX Jacksonville
-https://amg00327-action-news-jax-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,WJAX News Jacksonville
-https://cmg-wjaxbreakingnews-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,Wonder
-https://lds-wonder-plex.amagi.tv/playlist.m3u8
-#EXTINF:0,Wonder TV
-https://wonder-samsung-uk.amagi.tv/playlist.m3u8
-#EXTINF:0,WSB Atlanta
-https://amg00327-wsb-now-atlanta-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,WSB Atlanta Radio
-https://wsb-radio-ono.amagi.tv/playlist.m3u8
-#EXTINF:0,WSB News Atlanta
-https://cmg-wsbbreakingnews-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,WSOC Charlotte
-https://amg00327-wsoc-channel-9-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,WSOC News CHarlotte
-https://cmg-wsocbreakingnews-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,WXPI News Pittsburgh
-https://cmg-wpxibreakingnews-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,WXPI Pittsburgh
-https://amg00327-wpxi-now-pittsburgh-redbox.amagi.tv/playlist.m3u8
-#EXTINF:0,XITE
-https://xite-rakuten.amagi.tv/playlist.m3u8
-#EXTINF:0,Xploration Station Science TV
-https://xplorationstation-lg.amagi.tv/playlist.m3u8
-#EXTINF:0,Xplore TV
-https://xplore-plex.amagi.tv/playlist.m3u8
 #EXTINF:0,Yahoo Finance
-https://yahoofinance-localnow.amagi.tv/playlist.m3u8
-#EXTINF:0,Young Hollywood
-https://younghollywood-tcl.amagi.tv/playlist.m3u8
-#EXTINF:0,ZMG TV
-https://zmg-ruckusfactory.amagi.tv/playlist.m3u8
-#EXTINF:0,Zoomer TV
-https://zoomer-localnow.amagi.tv/playlist.m3u8
-#EXTINF:0,ZooMoo Kids
-https://zoomoo-samsungau.amagi.tv/playlist.m3u8`;
+https://yahoofinance-localnow.amagi.tv/playlist.m3u8`;
 
         const DEFAULT_MOVIES = [
-            { id: 'an_1', title: 'Studio Ghibli Maratón (Anime)', year: '2025', rating: '9.6', duration: 'Anime', genre: 'Anime', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', poster: '', gradient: 'from-orange-900 via-amber-900 to-slate-900', synopsis: 'Colección de películas y especiales de anime.' },
-            { id: 'an_2', title: 'Shonen Clásicos HD (Anime)', year: '2026', rating: '9.3', duration: 'Anime', genre: 'Anime', url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8', poster: '', gradient: 'from-red-950 via-orange-900 to-zinc-900', synopsis: 'Batallas, aventuras y episodios destacados.' },
-            { id: 'an_3', title: 'Isekai & Fantasía (Anime)', year: '2026', rating: '9.1', duration: 'Anime', genre: 'Anime', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', poster: '', gradient: 'from-amber-950 via-orange-900 to-slate-900', synopsis: 'Mundos paralelos y sagas completas.' },
-            { id: 'an_4', title: 'Mecha & Ciencia Ficción (Anime)', year: '2025', rating: '8.9', duration: 'Anime', genre: 'Anime', url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8', poster: '', gradient: 'from-cyan-950 via-slate-900 to-orange-950', synopsis: 'Especiales de animación futurista.' },
-            { id: 'mv_1', title: 'Horizonte Digital', year: '2026', rating: '9.2', duration: '2h 08m', genre: 'Movies', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', poster: '', gradient: 'from-orange-900 via-amber-900 to-slate-900', synopsis: 'Una transmisión global conecta millones de pantallas en una aventura llena de acción y tecnología.' },
-            { id: 'mv_2', title: 'Ruta Extrema', year: '2025', rating: '8.8', duration: '1h 54m', genre: 'Acción', url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8', poster: '', gradient: 'from-red-950 via-orange-900 to-zinc-900', synopsis: 'Velocidad, adrenalina y decisiones al límite en una carrera contra el reloj.' },
-            { id: 'mv_3', title: 'Crónicas del Espacio', year: '2026', rating: '9.0', duration: '2h 15m', genre: 'Aventura', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', poster: '', gradient: 'from-indigo-950 via-slate-900 to-orange-950', synopsis: 'Un equipo de exploradores descubre una señal desconocida más allá de la órbita exterior.' },
-            { id: 'mv_4', title: 'Noches de Neón', year: '2025', rating: '8.6', duration: '1h 48m', genre: 'Drama', url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8', poster: '', gradient: 'from-purple-950 via-zinc-900 to-amber-950', synopsis: 'Historias entrelazadas bajo las luces de una metrópolis que nunca duerme.' }
-            ,
-            { id: 'pltv_1', title: 'Liga da Justiça', year: '2017', rating: '8.5', duration: 'Filmes Lançamentos', genre: 'Filmes Lançamentos', url: 'http://cdn1.ntcdn.us/content/httpdelivery/filmes2018/JUSTICALIGA2017DUB-BAIXO.mp4', poster: 'https://cdn.ome.lt/extras/capas/ligaPosterNacional.jpg', gradient: 'from-blue-950 via-slate-900 to-orange-950', synopsis: 'Exclusivo Clientes • Filmes Lançamentos.' },
-            { id: 'pltv_2', title: 'THOR: RAGNAROK', year: '2017', rating: '8.7', duration: 'Filmes Lançamentos', genre: 'Filmes Lançamentos', url: 'http://s007.thevid.net/v/560668f3da48c75f780138e1cd350b50.mp4?e=1518918281&sa=u72RRmlrZd51Rs81tyEfQQ&st=SEOnyDpEKni2YMsCuN_YEg', poster: 'http://images.universohq.com//2017/10/ThorRagnarokPoster2.jpg', gradient: 'from-amber-950 via-orange-900 to-slate-900', synopsis: 'Exclusivo Clientes • Filmes Lançamentos.' },
-            { id: 'pltv_3', title: 'Loucuras em Família', year: '2018', rating: '8.2', duration: 'Filmes Lançamentos', genre: 'Filmes Lançamentos', url: 'http://cdn1.ntcdn.us/content/httpdelivery/filmes2018/LOUCURAS2018DUB-BAIXO.mp4', poster: 'https://image.tmdb.org/t/p/w342/80UcpM7Sr8sahrtOTHOG5bZrBas.jpg', gradient: 'from-orange-900 via-zinc-900 to-slate-900', synopsis: 'Exclusivo Clientes • Filmes Lançamentos.' },
-            { id: 'pltv_4', title: 'O Destino de uma Nação LEG', year: '2017', rating: '8.4', duration: 'Filmes Lançamentos', genre: 'Filmes Lançamentos', url: 'http://cdn1.ntcdn.us/content/httpdelivery/filmes2018/DARKEST2017LEG-BAIXO.mp4', poster: 'http://vigilianerd.com.br/wp-content/uploads/2017/09/odestinodeumanacao-420x445.jpg', gradient: 'from-stone-900 via-zinc-900 to-orange-950', synopsis: 'Exclusivo Clientes • Filmes Lançamentos.' },
-            { id: 'pltv_5', title: 'A Morte te da Parabéns', year: '2017', rating: '8.1', duration: 'Filmes Lançamentos', genre: 'Filmes Lançamentos', url: 'http://cdn1.ntcdn.us/content/httpdelivery/filmes2018/HAPPYDEATHDDUB-BAIXO.mp4', poster: 'https://www.clickriomafra.com.br/emacite/wp-content/uploads/2017/10/Promo%C3%A7%C3%A3o-Curta-compartilhe-e-concorra-a-ingressos-para-assistir-A-Morte-te-d%C3%A1-Parab%C3%A9ns.jpg', gradient: 'from-red-950 via-zinc-900 to-slate-900', synopsis: 'Exclusivo Clientes • Filmes Lançamentos.' },
-            { id: 'pltv_6', title: 'Kingsman: O Círculo Dourado', year: '2017', rating: '8.3', duration: 'Filmes Lançamentos', genre: 'Filmes Lançamentos', url: 'http://cdn1.ntcdn.us/content/httpdelivery/filmes2017/KINGSMAN2017DUB-BAIXO.mp4', poster: 'http://www.megahfilmeshd.net/wp-content/uploads/2017/11/1jmfBgrBF8oIIAUd7pEydKmqwyK-300x450.jpg', gradient: 'from-amber-950 via-zinc-900 to-black', synopsis: 'Exclusivo Clientes • Filmes Lançamentos.' },
-            { id: 'pltv_7', title: 'Dupla Explosiva', year: '2017', rating: '8.2', duration: 'Filmes Lançamentos', genre: 'Filmes Lançamentos', url: 'http://cdn1.ntcdn.us/content/httpdelivery/filmes2017/DUPLA2DUB-BAIXO.mp4', poster: 'http://cdnstk.ntcdn.us/wp-content/uploads/2017/11/dupla-explosiva-1.jpg', gradient: 'from-orange-950 via-zinc-900 to-slate-900', synopsis: 'Exclusivo Clientes • Filmes Lançamentos.' },
-            { id: 'pltv_8', title: 'Valerian e a Cidade dos Mil Planetas', year: '2017', rating: '8.0', duration: 'Filmes Lançamentos', genre: 'Filmes Lançamentos', url: 'http://cdn1.ntcdn.us/content/httpdelivery/filmes2017/VCMDUB-BAIXO.mp4', poster: 'http://filmesonline.online/uploads/posts/2017-11/1511359587_valerian-e-a-cidade-dos-mil-planetas.jpg', gradient: 'from-cyan-950 via-slate-900 to-orange-950', synopsis: 'Exclusivo Clientes • Filmes Lançamentos.' },
-            { id: 'pltv_9', title: 'Piratas do Caribe – A Vingança de Salazar', year: '2017', rating: '8.1', duration: 'Filmes Lançamentos', genre: 'Filmes Lançamentos', url: 'http://cdn1.ntcdn.us/content/httpdelivery/filmes2017/PIRATAS5DUB-BAIXO.mp4', poster: 'http://g1filmesonline.info/wp-content/uploads/2017/10/q8zYVAvuPI3ImOkC1EsjDs7ilTk-min.jpg', gradient: 'from-amber-950 via-stone-900 to-black', synopsis: 'Exclusivo Clientes • Filmes Lançamentos.' },
-            { id: 'pltv_10', title: 'Paralisia', year: '2017', rating: '7.9', duration: 'Filmes Lançamentos', genre: 'Filmes Lançamentos', url: 'http://cdnv18.ec.cx/RedeCanais/RedeCanais/RCFServer4/ondemand/PARLSIA.mp4', poster: 'https://img.fstatic.com/AurtQDCApMuSXpRxiCuTrfRatXA=/fit-in/290x478/smart/https://cdn.fstatic.com/media/movies/covers/2017/12/1200x630bb_bxAtMQU.jpg', gradient: 'from-zinc-950 via-slate-900 to-orange-950', synopsis: 'Exclusivo Clientes • Filmes Lançamentos.' },
-            { id: 'pltv_lucifer_t1e1', title: 'Lucifer T1 • Episodio 1', year: '2016', rating: '8.8', duration: 'Lucifer T1', genre: 'Series', url: 'https://r1---sn-gpv7enek.googlevideo.com/videoplayback?requiressl=yes&id=132f5037132a31ff&itag=18&source=blogger&app=blogger&ip=0.0.0.0&ipbits=0&expire=1521221120&sparams=expire,id,ip,ipbits,itag,mip,mm,mn,ms,mv,pl,requiressl,sc,source&signature=7AD87DA4ECCAE9C4729D582C9045EA047BF2E875.69809CB3EDF4FC1A66754479A03F743030667C60&key=cms1&cms_redirect=yes&mip=192.141.72.0&mm=30&mn=sn-gpv7enek&ms=nxu&mt=1519073540&mv=m&pl=24&sc=yes', poster: 'http://cdnstk.ntcdn.us/wp-content/uploads/2017/07/content_pic.jpg', gradient: 'from-red-950 via-zinc-900 to-black', synopsis: 'Lucifer Temporada 1 • Episodio 1.' },
-            { id: 'pltv_vikings_t1e1', title: 'Vikings T1 • Episodio 1', year: '2013', rating: '9.0', duration: 'Vikings T1', genre: 'Series', url: 'https://r5---sn-gpv7eney.googlevideo.com/videoplayback?requiressl=yes&id=b2db5d25e72f2a10&itag=18&source=blogger&app=blogger&ip=0.0.0.0&ipbits=0&expire=1521224684&sparams=expire,id,ip,ipbits,itag,mip,mm,mn,ms,mv,pl,requiressl,sc,source&signature=36AC337032D64D4B8CFC282D001FCB10E4CF7407.478C70ED6068B535ADFFFFFFD7EA2D4FC8D5B623&key=cms1&cms_redirect=yes&mip=192.141.72.0&mm=30&mn=sn-gpv7eney&ms=nxu&mt=1519077139&mv=m&pl=24&sc=yes', poster: 'http://www.megafilmeshd21.org/wp-content/uploads/2016/09/1-26.jpg', gradient: 'from-stone-950 via-amber-950 to-black', synopsis: 'Vikings Temporada 1 • Episodio 1.' }
+            { id: 'pltv_1', title: 'Liga da Justiça', year: '2017', genre: 'Filmes Lançamentos', url: 'http://cdn1.ntcdn.us/content/httpdelivery/filmes2018/JUSTICALIGA2017DUB-BAIXO.mp4', gradient: 'from-blue-950 via-slate-900 to-orange-950' },
+            { id: 'pltv_2', title: 'THOR: RAGNAROK', year: '2017', genre: 'Filmes Lançamentos', url: 'http://s007.thevid.net/v/560668f3da48c75f780138e1cd350b50.mp4', gradient: 'from-amber-950 via-orange-900 to-slate-900' },
+            { id: 'pltv_3', title: 'Loucuras em Família', year: '2018', genre: 'Filmes Lançamentos', url: 'http://cdn1.ntcdn.us/content/httpdelivery/filmes2018/LOUCURAS2018DUB-BAIXO.mp4', gradient: 'from-orange-900 via-zinc-900 to-slate-900' },
+            { id: 'pltv_4', title: 'Kingsman: O Círculo Dourado', year: '2017', genre: 'Filmes Lançamentos', url: 'http://cdn1.ntcdn.us/content/httpdelivery/filmes2017/KINGSMAN2017DUB-BAIXO.mp4', gradient: 'from-amber-950 via-zinc-900 to-black' },
+            { id: 'pltv_5', title: 'Dupla Explosiva', year: '2017', genre: 'Filmes Lançamentos', url: 'http://cdn1.ntcdn.us/content/httpdelivery/filmes2017/DUPLA2DUB-BAIXO.mp4', gradient: 'from-orange-950 via-zinc-900 to-slate-900' },
+            { id: 'an_1', title: 'Studio Ghibli Maratón (Anime)', year: '2025', genre: 'Anime', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', gradient: 'from-orange-900 via-amber-900 to-slate-900' }
         ];
 
-        const state = {
-            channels: DEFAULT_CHANNELS.map(c => ({ ...c })),
-            movies: DEFAULT_MOVIES.map(m => ({ ...m })),
-            favorites: [],
-            filteredChannels: []
-        };
-
-        let dbInstance = null;
-        let hlsInstance = null;
-        let deferredPrompt = null;
-        let adminUnlocked = false;
-        let activeSection = 'envivo';
-        let activeCategory = 'Todos';
-        let visibleLimit = PAGE_SIZE;
-        let currentChannelId = null;
-        let currentPlayingItem = null;
-        let toastTimer = null;
-        let isScanning = false;
-        let isIntegratingAll = false;
-        let uploadedAdDataUrl = '';
+        const state = { channels: [{ ...ANNOUNCEMENT_DEFAULT }], movies: [...DEFAULT_MOVIES], favorites: [], filteredChannels: [] };
+        let dbInstance = null, hlsInstance = null, deferredPrompt = null, adminUnlocked = false, uploadedAdDataUrl = '';
+        let activeCategory = 'Todos', visibleLimit = PAGE_SIZE, currentChannelId = null, currentPlayingItem = null, toastTimer = null;
         const failedChannelUrls = new Set();
 
         function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
         function showToast(msg) {
-            const c = document.getElementById('toastContainer');
-            const m = document.getElementById('toastMessage');
+            const c = document.getElementById('toastContainer'), m = document.getElementById('toastMessage');
             if (!c || !m) return;
             m.textContent = msg;
             c.classList.remove('hidden');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => c.classList.add('hidden'), 3600);
+            toastTimer = setTimeout(() => c.classList.add('hidden'), 3400);
         }
 
-        function updateClock() {
-            const el = document.getElementById('liveClock');
-            if (el) el.textContent = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        function detectInstallProfile() {
+            const ua = (navigator.userAgent || '').toLowerCase();
+            if (/smart-tv|smarttv|googletv|appletv|hbbtv|pov_tv|netcast|webos|tizen|android tv|aftb|aftm|shield|bravia|viera/.test(ua)) {
+                return { type: 'tv', label: 'Smart TV / Android TV detectado' };
+            }
+            if (/android/.test(ua)) return { type: 'android', label: 'Teléfono / Tablet Android detectado' };
+            return { type: 'web', label: 'Navegador Web / Escritorio' };
+        }
+
+        function getActiveApkUrl() {
+            try {
+                const saved = localStorage.getItem('raceikel_apk_url');
+                if (saved && /^https?:\/\//i.test(saved.trim())) return saved.trim();
+            } catch (_) {}
+            return APK_DIRECT_URL;
+        }
+
+        function openInstallModal() {
+            const m = document.getElementById('installAppModal');
+            const lbl = document.getElementById('installDeviceLabel');
+            const input = document.getElementById('customApkUrlInput');
+            if (lbl) lbl.textContent = detectInstallProfile().label;
+            if (input) input.value = getActiveApkUrl();
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        }
+
+        function closeInstallModal() {
+            const m = document.getElementById('installAppModal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+
+        function saveCustomApkUrl() {
+            const val = (document.getElementById('customApkUrlInput')?.value || '').trim();
+            if (!/^https?:\/\//i.test(val)) return showToast('Ingresa una URL HTTP/HTTPS válida.');
+            try { localStorage.setItem('raceikel_apk_url', val); } catch (_) {}
+            showToast('✅ URL del APK guardada.');
+        }
+
+        function copyApkUrl() {
+            const url = getActiveApkUrl();
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = url;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                showToast('📋 Enlace del APK copiado.');
+            } catch (_) {
+                showToast(url);
+            }
+        }
+
+        function downloadApkManifestBundle() {
+            const bundle = {
+                appName: 'RACEIKEL.TV',
+                packageName: 'tv.raceikel.app',
+                versionName: '1.0.0',
+                orientation: 'landscape',
+                leanbackLauncher: true,
+                apkDownloadUrl: getActiveApkUrl(),
+                webUrl: window.location.href
+            };
+            const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'RACEIKEL-TV-apk-config.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast('📦 Config APK descargada.');
+        }
+
+        async function installAndroidPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                closeInstallModal();
+                return;
+            }
+            showToast('En Android: menú del navegador (⋮) → "Instalar app".');
+        }
+
+        function downloadSmartTVAPK() {
+            const activeUrl = getActiveApkUrl();
+            if (!activeUrl || activeUrl.includes('TU-USUARIO')) {
+                return showToast('Pega tu URL real de GitHub Releases arriba y pulsa Guardar.');
+            }
+            const a = document.createElement('a');
+            a.href = activeUrl;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.download = 'RACEIKEL-TV.apk';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast('Abriendo descarga de RACEIKEL-TV.apk...');
+        }
+
+        function setupPWAManifest() {
+            try {
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#09090c"/><rect x="56" y="56" width="400" height="400" rx="85" fill="#ff6a00"/><path d="M195 165v182l155-91-155-91z" fill="#09090c"/></svg>`;
+                const blob = new Blob([JSON.stringify({
+                    name: 'RACEIKEL.TV', short_name: 'RACEIKEL.TV', start_url: '.', display: 'standalone',
+                    background_color: '#09090c', theme_color: '#ff6a00',
+                    icons: [{ src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), sizes: '512x512', type: 'image/svg+xml' }]
+                })], { type: 'application/json' });
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            } catch (_) {}
+            window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
         }
 
         function openIndexedDB() {
             return new Promise((resolve, reject) => {
-                if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+                if (!window.indexedDB) return reject(new Error('No IDB'));
                 const req = indexedDB.open(DB_NAME, DB_VERSION);
                 req.onupgradeneeded = (e) => {
                     const db = e.target.result;
@@ -1184,92 +792,73 @@ https://zoomoo-samsungau.amagi.tv/playlist.m3u8`;
         }
 
         function ensureAnnouncementChannelFirst() {
-            if (!Array.isArray(state.channels)) state.channels = [];
-            const idx = state.channels.findIndex(c => c && (c.isAnnouncement || String(c.category || '').toLowerCase() === 'anuncios'));
-            let ann = idx >= 0 ? state.channels.splice(idx, 1)[0] : { ...ANNOUNCEMENT_DEFAULT };
+            const idx = state.channels.findIndex(c => c && c.isAnnouncement);
+            const ann = idx >= 0 ? state.channels.splice(idx, 1)[0] : { ...ANNOUNCEMENT_DEFAULT };
             ann.isAnnouncement = true;
-            ann.category = 'Anuncios';
             state.channels.unshift(ann);
-            state.channels = state.channels.map((ch, i) => ({
-                ...ch,
-                id: i + 1,
-                num: String(i + 1).padStart(4, '0')
-            }));
+            state.channels = state.channels.map((c, i) => ({ ...c, id: i + 1, num: String(i + 1).padStart(4, '0') }));
         }
 
-        async function persistCatalog() {
-            ensureAnnouncementChannelFirst();
-            await saveToDB('channels', state.channels);
-            await saveToDB('movies', state.movies);
-
-            if (window.RasecarlCloudSync && typeof window.RasecarlCloudSync.saveCatalog === 'function') {
-                try {
-                    await window.RasecarlCloudSync.saveCatalog({ channels: state.channels, movies: state.movies });
-                    const st = document.getElementById('syncStatusText');
-                    if (st) st.textContent = 'IndexedDB + Cloud Sync activo';
-                } catch (err) {
-                    console.warn('Cloud sync save fallback:', err);
+        function parseM3UEntries(text) {
+            const lines = String(text || '').split(/\r?\n/);
+            const out = [];
+            let meta = null;
+            for (const raw of lines) {
+                const line = raw.trim();
+                if (!line || /^#https?:\/\//i.test(line)) { meta = null; continue; }
+                if (line.startsWith('#EXTINF:')) {
+                    const comma = line.lastIndexOf(',');
+                    const grp = (line.match(/group-title="([^"]*)"/i) || [])[1] || 'General';
+                    meta = { name: comma !== -1 ? line.slice(comma + 1).trim() : 'Canal', category: grp };
+                } else if (/^https?:\/\//i.test(line)) {
+                    out.push({ name: meta ? meta.name : 'Canal', category: meta ? meta.category : 'General', url: line });
+                    meta = null;
                 }
             }
+            return out;
         }
 
-        function setupPWAManifest() {
-            try {
-                const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#09090c"/><rect x="56" y="56" width="400" height="400" rx="85" fill="#ff6a00"/><path d="M195 165v182l155-91-155-91z" fill="#09090c"/></svg>`;
-                const blob = new Blob([JSON.stringify({
-                    name: 'RACEIKEL.TV', short_name: 'RACEIKEL.TV', start_url: '.', display: 'standalone',
-                    background_color: '#09090c', theme_color: '#ff6a00',
-                    icons: [{ src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), sizes: '512x512', type: 'image/svg+xml' }]
-                })], { type: 'application/json' });
-                const link = document.createElement('link');
-                link.rel = 'manifest';
-                link.href = URL.createObjectURL(blob);
-                document.head.appendChild(link);
-            } catch (_) {}
-            window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
-        }
-
-        async function installRasecarlPWA() {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                await deferredPrompt.userChoice;
-                deferredPrompt = null;
-            } else {
-                showToast('Usa el menú del navegador → "Instalar app" o "Añadir a pantalla de inicio".');
+        async function integrateEntries(entries) {
+            const existing = new Set(state.channels.map(c => (c.url || '').trim()));
+            let added = 0;
+            for (const e of entries) {
+                if (!e.url || existing.has(e.url)) continue;
+                existing.add(e.url);
+                state.channels.push({
+                    id: state.channels.length + 1,
+                    num: String(state.channels.length + 1).padStart(4, '0'),
+                    name: e.name,
+                    category: e.category || 'General',
+                    program: `En vivo • ${e.category || 'General'}`,
+                    url: e.url
+                });
+                added++;
             }
+            ensureAnnouncementChannelFirst();
+            await saveToDB('channels', state.channels);
+            return added;
         }
 
         function switchSection(section) {
-            activeSection = section;
             document.getElementById('section-envivo').classList.toggle('hidden', section !== 'envivo');
             document.getElementById('section-movies').classList.toggle('hidden', section !== 'movies');
             document.getElementById('section-favorites').classList.toggle('hidden', section !== 'favorites');
-            const act = 'focusable px-4 py-1.5 rounded-xl text-xs font-bold bg-brand-gradient text-black shadow';
-            const idle = 'focusable px-4 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-white/10';
-            document.getElementById('navBtnEnvivo').className = section === 'envivo' ? act : idle;
-            document.getElementById('navBtnMovies').className = section === 'movies' ? act : idle;
-            document.getElementById('navBtnFavorites').className = section === 'favorites' ? act : idle;
             if (section === 'movies') renderMovies();
             if (section === 'favorites') renderFavorites();
         }
 
         function refreshUI() {
             ensureAnnouncementChannelFirst();
-            const dbBadge = document.getElementById('dbStatusBadge');
-            if (dbBadge) dbBadge.textContent = `● DB (${state.channels.length})`;
-            const heroCh = document.getElementById('heroTotalChannels');
-            if (heroCh) heroCh.textContent = String(state.channels.length);
-            const heroMv = document.getElementById('heroTotalMovies');
-            if (heroMv) heroMv.textContent = String(state.movies.length);
+            const dbEl = document.getElementById('dbStatusBadge');
+            const chEl = document.getElementById('heroTotalChannels');
+            const mvEl = document.getElementById('heroTotalMovies');
+            if (dbEl) dbEl.textContent = `● DB (${state.channels.length})`;
+            if (chEl) chEl.textContent = String(state.channels.length);
+            if (mvEl) mvEl.textContent = String(state.movies.length);
             renderCategoryFilters();
             applyFilters();
             renderMovies();
             renderFavorites();
-            if (adminUnlocked) {
-                loadAdForm();
-                renderAdminChannelsList();
-                renderAdminMoviesList();
-            }
         }
 
         function renderCategoryFilters() {
@@ -1283,34 +872,23 @@ https://zoomoo-samsungau.amagi.tv/playlist.m3u8`;
                     ? 'focusable shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-brand-gradient text-black'
                     : 'focusable shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300 hover:bg-white/10';
                 btn.textContent = cat;
-                btn.onclick = () => {
-                    activeCategory = cat;
-                    visibleLimit = PAGE_SIZE;
-                    renderCategoryFilters();
-                    applyFilters();
-                    const list = document.getElementById('channelListContainer');
-                    if (list) list.scrollTop = 0;
-                };
+                btn.onclick = () => { activeCategory = cat; visibleLimit = PAGE_SIZE; refreshUI(); };
                 box.appendChild(btn);
             });
         }
 
-        function handleSearch() {
-            visibleLimit = PAGE_SIZE;
-            applyFilters();
-        }
-
+        function handleSearch() { visibleLimit = PAGE_SIZE; applyFilters(); }
         function clearSearchInput() {
-            document.getElementById('channelSearchInput').value = '';
+            const el = document.getElementById('channelSearchInput');
+            if (el) el.value = '';
             handleSearch();
         }
 
         function applyFilters() {
-            const searchEl = document.getElementById('channelSearchInput');
-            const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+            const q = (document.getElementById('channelSearchInput')?.value || '').trim().toLowerCase();
             state.filteredChannels = state.channels.filter(ch => {
                 const matchCat = activeCategory === 'Todos' || (ch.category || 'General') === activeCategory;
-                const matchQ = !q || (ch.name || '').toLowerCase().includes(q) || (ch.category || '').toLowerCase().includes(q) || String(ch.num || '').includes(q);
+                const matchQ = !q || (ch.name || '').toLowerCase().includes(q) || (ch.category || '').toLowerCase().includes(q);
                 return matchCat && matchQ;
             });
             const badge = document.getElementById('filteredCountBadge');
@@ -1323,87 +901,100 @@ https://zoomoo-samsungau.amagi.tv/playlist.m3u8`;
             if (!box) return;
             const items = state.filteredChannels.slice(0, visibleLimit);
             box.innerHTML = '';
-            if (!items.length) {
-                box.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Sin resultados. <button onclick="activeCategory='Todos';clearSearchInput();" class="underline text-orange-400">Ver todos</button></div>`;
-            } else {
-                items.forEach(ch => {
-                    const selected = ch.id === currentChannelId;
-                    const fav = state.favorites.includes(ch.id);
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = `focusable w-full text-left flex items-center gap-3 p-2.5 rounded-2xl border ${selected ? 'bg-orange-500/15 border-orange-500/60' : 'bg-black/25 border-white/5 hover:bg-white/5'}`;
-                    btn.onclick = () => selectChannelById(ch.id);
-                    btn.innerHTML = `
-                        <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-xs font-black text-orange-400 shrink-0">${escapeHtml(String(ch.num || '').slice(-3))}</div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-white truncate">${escapeHtml(ch.name)}</span>
-                                <span class="text-[10px] text-amber-400">${fav ? '★' : ''}</span>
-                            </div>
-                            <div class="text-[10px] text-slate-400 truncate">${escapeHtml(ch.category || 'General')}</div>
-                    </div>
-                `;
+            items.forEach(ch => {
+                const selected = ch.id === currentChannelId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `focusable w-full text-left flex items-center gap-3 p-2.5 rounded-2xl border ${selected ? 'bg-orange-500/15 border-orange-500/60' : 'bg-black/25 border-white/5 hover:bg-white/5'}`;
+                btn.onclick = () => selectChannelById(ch.id);
+                btn.innerHTML = `<div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-xs font-black text-orange-400 shrink-0">${escapeHtml(ch.num.slice(-3))}</div><div class="min-w-0 flex-1"><div class="text-xs font-bold text-white truncate">${escapeHtml(ch.name)}</div><div class="text-[10px] text-slate-400 truncate">${escapeHtml(ch.category)}</div></div>`;
                 box.appendChild(btn);
             });
-            }
-            const visLabel = document.getElementById('visibleCountLabel');
-            if (visLabel) visLabel.textContent = `${items.length} de ${state.filteredChannels.length}`;
-            const loadMoreBtn = document.getElementById('loadMoreBtn');
-            if (loadMoreBtn) loadMoreBtn.disabled = items.length >= state.filteredChannels.length;
+            const vis = document.getElementById('visibleCountLabel');
+            if (vis) vis.textContent = `${items.length} de ${state.filteredChannels.length}`;
         }
 
-        function loadMoreChannels() {
-            visibleLimit += PAGE_SIZE;
-            renderChannelList();
-        }
+        function loadMoreChannels() { visibleLimit += PAGE_SIZE; renderChannelList(); }
 
         function selectChannelById(id) {
             const ch = state.channels.find(c => c.id === id);
             if (!ch) return;
             currentChannelId = ch.id;
+            currentPlayingItem = ch;
             switchSection('envivo');
-            loadChannel(ch);
+            document.getElementById('playerChannelNum').textContent = ch.num;
+            document.getElementById('playerChannelName').textContent = ch.name;
+            document.getElementById('epgCurrentProgram').textContent = ch.program || ch.category;
             renderChannelList();
             updateFavBtn();
+
+            const video = document.getElementById('tvVideo');
+            const img = document.getElementById('adImageBanner');
+            const fallback = document.getElementById('playerFallback');
+            fallback.classList.add('hidden');
+            if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+
+            const isImage = ch.adType === 'image' || /^data:image\//i.test(ch.url) || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(ch.url);
+            if (isImage) {
+                video.classList.add('hidden');
+                img.src = ch.url;
+                img.classList.remove('hidden');
+                return;
+            }
+            img.classList.add('hidden');
+            video.classList.remove('hidden');
+
+            if (ch.url.toLowerCase().includes('.m3u8') && window.Hls && Hls.isSupported()) {
+                hlsInstance = new Hls({ enableWorker: true });
+                hlsInstance.loadSource(ch.url);
+                hlsInstance.attachMedia(video);
+                hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+                hlsInstance.on(Hls.Events.ERROR, (_, data) => {
+                    if (data && data.fatal) {
+                        failedChannelUrls.add(ch.url);
+                        document.getElementById('fallbackTitle').textContent = ch.name;
+                        document.getElementById('fallbackSubtitle').textContent = 'Señal no disponible o bloqueada por CORS.';
+                        fallback.classList.remove('hidden');
+                    }
+                });
+            } else {
+                video.src = ch.url;
+                video.play().catch(() => {});
+            }
         }
 
         function changeChannelOffset(delta) {
             const list = state.filteredChannels.length ? state.filteredChannels : state.channels;
             if (!list.length) return;
             const idx = list.findIndex(c => c.id === currentChannelId);
-            const next = idx === -1 ? 0 : (idx + delta + list.length) % list.length;
-            selectChannelById(list[next].id);
+            selectChannelById(list[(idx + delta + list.length) % list.length].id);
         }
 
-        function retryCurrentChannel() {
-            if (currentPlayingItem) loadChannel(currentPlayingItem);
-        }
+        function retryCurrentChannel() { if (currentPlayingItem) selectChannelById(currentPlayingItem.id); }
+        function togglePlayPause() { const v = document.getElementById('tvVideo'); v.paused ? v.play().catch(() => {}) : v.pause(); }
+        function toggleMute() { const v = document.getElementById('tvVideo'); v.muted = !v.muted; document.getElementById('muteBtn').textContent = v.muted ? '🔇 Silencio' : '🔊 Audio'; }
+        function toggleFullscreen() { const b = document.getElementById('playerContainer'); b.classList.toggle('css-fullscreen'); }
+        function heroPlayNow() { if (state.channels.length) selectChannelById(state.channels[0].id); }
 
         async function toggleCurrentFavorite() {
-            if (currentChannelId === null) return;
+            if (!currentChannelId) return;
             const idx = state.favorites.indexOf(currentChannelId);
-            if (idx === -1) state.favorites.push(currentChannelId);
-            else state.favorites.splice(idx, 1);
+            idx === -1 ? state.favorites.push(currentChannelId) : state.favorites.splice(idx, 1);
             await saveToDB('favorites', state.favorites);
             updateFavBtn();
-            renderChannelList();
             renderFavorites();
         }
 
         function updateFavBtn() {
             const btn = document.getElementById('favCurrentBtn');
-            if (!btn) return;
-            const isFav = state.favorites.includes(currentChannelId);
-            btn.textContent = isFav ? '★ Favorito' : '☆ Favorito';
+            if (btn) btn.textContent = state.favorites.includes(currentChannelId) ? '★ Favorito' : '☆ Favorito';
         }
 
         function renderFavorites() {
             const grid = document.getElementById('favoritesGrid');
-            if (!grid) return;
             const favs = state.channels.filter(c => state.favorites.includes(c.id));
-            const badge = document.getElementById('favoritesCountBadge');
-            if (badge) badge.textContent = `${favs.length} favoritos`;
-            grid.innerHTML = favs.length ? '' : `<div class="col-span-full text-center py-10 text-xs text-slate-400">Sin favoritos aún.</div>`;
+            document.getElementById('favoritesCountBadge').textContent = `${favs.length} favoritos`;
+            grid.innerHTML = favs.length ? '' : '<div class="col-span-full text-center py-8 text-xs text-slate-400">Sin favoritos aún.</div>';
             favs.forEach(ch => {
                 const btn = document.createElement('button');
                 btn.className = 'focusable text-left bg-tvcard border border-white/10 rounded-2xl p-4';
@@ -1415,159 +1006,64 @@ https://zoomoo-samsungau.amagi.tv/playlist.m3u8`;
 
         function renderMovies() {
             const grid = document.getElementById('moviesGrid');
-            if (!grid) return;
-            const badge = document.getElementById('moviesCountBadge');
-            if (badge) badge.textContent = `${state.movies.length} títulos`;
+            document.getElementById('moviesCountBadge').textContent = `${state.movies.length} títulos`;
             grid.innerHTML = '';
             state.movies.forEach(mv => {
                 const btn = document.createElement('button');
                 btn.className = 'focusable text-left rounded-2xl overflow-hidden bg-tvcard border border-white/10 flex flex-col';
-                btn.onclick = () => {
-                    switchSection('envivo');
-                    loadChannel({ id: 'vod_' + Date.now(), num: 'VOD', name: mv.title, category: mv.genre, program: mv.synopsis, url: mv.url });
-                };
-                btn.innerHTML = `
-                    <div class="h-44 bg-gradient-to-br ${escapeHtml(mv.gradient || 'from-orange-900 to-slate-900')} flex items-center justify-center text-3xl">🎬</div>
-                    <div class="p-3">
-                        <div class="text-xs font-extrabold text-white truncate">${escapeHtml(mv.title)}</div>
-                        <div class="text-[10px] text-slate-400">${escapeHtml(mv.genre || 'Anime')} • ${escapeHtml(mv.year || '2026')}</div>
-                    </div>
-                `;
+                btn.onclick = () => selectChannelById(state.channels[0].id);
+                btn.innerHTML = `<div class="h-40 bg-gradient-to-br ${escapeHtml(mv.gradient)} flex items-center justify-center text-3xl">🎬</div><div class="p-3"><div class="text-xs font-extrabold text-white truncate">${escapeHtml(mv.title)}</div><div class="text-[10px] text-slate-400">${escapeHtml(mv.genre)} • ${escapeHtml(mv.year)}</div></div>`;
                 grid.appendChild(btn);
             });
         }
 
-        function loadChannel(ch) {
-            currentPlayingItem = ch;
-            const video = document.getElementById('tvVideo');
-            const img = document.getElementById('adImageBanner');
-            const fallback = document.getElementById('playerFallback');
-            if (!video || !img || !fallback) return;
-            const numEl = document.getElementById('playerChannelNum');
-            if (numEl) numEl.textContent = ch.num || 'LIVE';
-            const nameEl = document.getElementById('playerChannelName');
-            if (nameEl) nameEl.textContent = ch.name || 'Canal';
-            const epgEl = document.getElementById('epgCurrentProgram');
-            if (epgEl) epgEl.textContent = ch.program || ch.category || 'En vivo';
+        function openAdminModal() { const m = document.getElementById('adminModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+        function closeAdminModal() { const m = document.getElementById('adminModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
-            const url = (ch.url || '').trim();
-            if (!url) {
-                img.classList.add('hidden');
-                fallback.classList.remove('hidden');
-                return;
-            }
-
-            const isImage = ch.adType === 'image' || url.startsWith('data:image/') || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(url);
-            if (isImage) {
-                video.classList.add('hidden');
-                fallback.classList.add('hidden');
-                img.src = url;
-                img.classList.remove('hidden');
-                return;
-            }
-
-            img.classList.add('hidden');
-            video.classList.remove('hidden');
-            fallback.classList.add('hidden');
-
-            if (hlsInstance) {
-                try { hlsInstance.destroy(); } catch (_) {}
-                hlsInstance = null;
-            }
-            video.onerror = null;
-            video.pause();
-            video.removeAttribute('src');
-            video.load();
-
-            if (url.toLowerCase().includes('.m3u8') && window.Hls && Hls.isSupported()) {
-                hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true });
-                hlsInstance.loadSource(url);
-                hlsInstance.attachMedia(video);
-                hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
-                    video.play().catch(() => {});
-                });
-                hlsInstance.on(Hls.Events.ERROR, (_, data) => {
-                    if (data && data.fatal) {
-                        if (ch && ch.url) failedChannelUrls.add(ch.url.trim());
-                        document.getElementById('fallbackTitle').textContent = ch.name;
-                        document.getElementById('fallbackSubtitle').textContent = 'Señal no disponible o bloqueada por CORS.';
-                        fallback.classList.remove('hidden');
-                    }
-                });
-            } else {
-                video.src = url;
-                video.onerror = () => {
-                    if (ch && ch.url) failedChannelUrls.add(ch.url.trim());
-                    document.getElementById('fallbackTitle').textContent = ch.name;
-                    document.getElementById('fallbackSubtitle').textContent = 'No se pudo reproducir el enlace.';
-                    fallback.classList.remove('hidden');
-                };
-                video.play().catch(() => {});
-            }
-        }
-
-        function togglePlayPause() {
-            const v = document.getElementById('tvVideo');
-            if (v.paused) v.play().catch(() => {}); else v.pause();
-        }
-        function toggleMute() {
-            const v = document.getElementById('tvVideo');
-            v.muted = !v.muted;
-            document.getElementById('muteBtn').textContent = v.muted ? '🔇 Silencio' : '🔊 Audio';
-        }
-        function toggleFullscreen() {
-            const box = document.getElementById('playerContainer');
-            if (box.classList.contains('css-fullscreen')) return box.classList.remove('css-fullscreen');
-            if (box.requestFullscreen) box.requestFullscreen().catch(() => box.classList.add('css-fullscreen'));
-            else box.classList.add('css-fullscreen');
-        }
-        function heroPlayNow() { if (state.channels.length) selectChannelById(state.channels[0].id); }
-
-        /* ==================== ADMIN & ANNOUNCEMENTS ==================== */
-        function openAdminModal() {
-            const m = document.getElementById('adminModal');
-            m.classList.remove('hidden'); m.classList.add('flex');
-            if (adminUnlocked) {
-                renderPresets(); loadAdForm(); renderAdminChannelsList(); renderAdminMoviesList();
-            }
-        }
-        function closeAdminModal() {
-            const m = document.getElementById('adminModal');
-            m.classList.add('hidden'); m.classList.remove('flex');
-        }
         function unlockAdminPanel() {
             if (document.getElementById('adminPinInput').value.trim() === ADMIN_PIN) {
                 adminUnlocked = true;
                 document.getElementById('adminLockScreen').classList.add('hidden');
                 document.getElementById('adminPanelContent').classList.remove('hidden');
                 document.getElementById('adminPanelContent').classList.add('flex');
-                renderPresets(); loadAdForm(); renderAdminChannelsList(); renderAdminMoviesList();
+                renderPresets();
+                loadAdForm();
+                renderAdminChannelsList();
+                renderAdminMoviesList();
                 showToast('🔓 Admin desbloqueado');
-            } else showToast('❌ PIN incorrecto');
+            } else {
+                showToast('❌ PIN incorrecto');
+            }
         }
+
         function switchAdminTab(tab) {
             ['ads', 'channels', 'movies'].forEach(t => {
                 document.getElementById('adminTab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById('adminTab' + t[0].toUpperCase() + t.slice(1) + 'Btn');
-                btn.className = t === tab
-                    ? 'focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-brand-gradient text-black'
-                    : 'focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10';
+                if (btn) {
+                    btn.className = t === tab
+                        ? 'focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-brand-gradient text-black'
+                        : 'focusable shrink-0 px-4 py-1.5 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10';
+                }
             });
+            if (tab === 'ads') loadAdForm();
+            if (tab === 'channels') { renderPresets(); renderAdminChannelsList(); }
+            if (tab === 'movies') renderAdminMoviesList();
         }
 
         function loadAdForm() {
             ensureAnnouncementChannelFirst();
-            const ann = state.channels[0];
+            const ann = state.channels[0] || ANNOUNCEMENT_DEFAULT;
             document.getElementById('adNameInput').value = ann.name || ANNOUNCEMENT_DEFAULT.name;
             document.getElementById('adTypeSelect').value = ann.adType || 'video';
-            document.getElementById('adUrlInput').value = ann.url && !ann.url.startsWith('data:') ? ann.url : '';
             uploadedAdDataUrl = ann.url && ann.url.startsWith('data:') ? ann.url : '';
+            document.getElementById('adUrlInput').value = ann.url && !ann.url.startsWith('data:') ? ann.url : '';
             updateAdPreview();
         }
 
         function updateAdPreview() {
-            const type = document.getElementById('adTypeSelect').value;
-            const src = uploadedAdDataUrl || document.getElementById('adUrlInput').value.trim();
+            const type = document.getElementById('adTypeSelect')?.value || 'video';
+            const src = uploadedAdDataUrl || (document.getElementById('adUrlInput')?.value || '').trim();
             const vid = document.getElementById('adPreviewVideo');
             const img = document.getElementById('adPreviewImage');
             const empty = document.getElementById('adPreviewEmpty');
@@ -1637,9 +1133,9 @@ https://zoomoo-samsungau.amagi.tv/playlist.m3u8`;
 
             document.getElementById('adTypeSelect').value = 'video';
             let blob = file;
-            if (document.getElementById('adCompressToggle').checked) {
+            if (document.getElementById('adCompressToggle')?.checked) {
                 try {
-                    const h = Number(document.getElementById('adCompressQuality').value) || 480;
+                    const h = Number(document.getElementById('adCompressQuality')?.value) || 480;
                     blob = await compressVideoFile(file, h);
                     showToast(`✅ Comprimido: ${(blob.size / (1024 * 1024)).toFixed(2)} MB`);
                 } catch (_) { showToast('Usando video original.'); }
@@ -1651,24 +1147,24 @@ https://zoomoo-samsungau.amagi.tv/playlist.m3u8`;
 
         async function saveAndPublishAnnouncement() {
             ensureAnnouncementChannelFirst();
-            const name = document.getElementById('adNameInput').value.trim() || ANNOUNCEMENT_DEFAULT.name;
-            const adType = document.getElementById('adTypeSelect').value;
-            const url = uploadedAdDataUrl || document.getElementById('adUrlInput').value.trim();
+            const name = (document.getElementById('adNameInput')?.value || '').trim() || ANNOUNCEMENT_DEFAULT.name;
+            const adType = document.getElementById('adTypeSelect')?.value || 'video';
+            const url = uploadedAdDataUrl || (document.getElementById('adUrlInput')?.value || '').trim();
             if (!url) return showToast('Ingresa una URL o sube un archivo de anuncio.');
             state.channels[0] = { ...state.channels[0], name, adType, url, isAnnouncement: true, category: 'Anuncios' };
-            await persistCatalog();
+            await saveToDB('channels', state.channels);
             refreshUI();
             selectChannelById(state.channels[0].id);
             showToast('📢 Anuncio #0001 guardado y publicado');
         }
 
-        /* ==================== M3U INTEGRATION & SCANNER ==================== */
         function renderPresets() {
             const box = document.getElementById('presetM3UContainer');
             if (!box) return;
             box.innerHTML = '';
             PRESET_M3U_LISTS.forEach(p => {
                 const b = document.createElement('button');
+                b.type = 'button';
                 b.className = 'focusable px-2.5 py-1 rounded-xl bg-white/10 hover:bg-orange-500/25 text-[11px] font-bold text-white';
                 b.textContent = `${p.icon} ${p.name}`;
                 b.onclick = () => importM3UFromUrl(p.url);
@@ -1676,209 +1172,20 @@ https://zoomoo-samsungau.amagi.tv/playlist.m3u8`;
             });
         }
 
-        async function fetchTextWithCorsFallback(url) {
-            const enc = encodeURIComponent(url);
-            const isHttp = /^http:\/\//i.test(url);
-            const targets = [
-                ...(isHttp ? [] : [url]),
-                'https://api.allorigins.win/raw?url=' + enc,
-                'https://corsproxy.io/?' + enc,
-                'https://api.codetabs.com/v1/proxy?quest=' + enc,
-                'https://thingproxy.freeboard.io/fetch/' + url
-            ];
-            for (const t of targets) {
-                try {
-                    const ctrl = new AbortController();
-                    const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
-                    const res = await fetch(t, { cache: 'no-store', signal: ctrl.signal });
-                    clearTimeout(timer);
-                    if (!res.ok) continue;
-                    const txt = await res.text();
-                    if (txt && txt.trim() && !/^\s*<!doctype html>/i.test(txt)) return txt;
-                } catch (_) {}
-            }
-            // Último intento JSON de AllOrigins por si el proxy RAW falla
-            try {
-                const ctrl = new AbortController();
-                const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
-                const res = await fetch('https://api.allorigins.win/get?url=' + enc, { cache: 'no-store', signal: ctrl.signal });
-                clearTimeout(timer);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && typeof data.contents === 'string' && data.contents.trim()) {
-                        return data.contents;
-                    }
-                }
-            } catch (_) {}
-            throw new Error('No se pudo cargar M3U');
-        }
-
-        function parseM3UEntries(text) {
-            const lines = String(text || '').split(/\r?\n/);
-            const out = [];
-            let meta = null;
-            let sectionGroup = '';
-            for (const raw of lines) {
-                const line = raw.trim();
-                if (!line) continue;
-                if (/^#PLAYLISTV:/i.test(line)) continue;
-                if (/^#https?:\/\//i.test(line)) { meta = null; continue; }
-                if (/^\*{2,}.*\*{2,}$/.test(line)) {
-                    const cleanSection = line.replace(/^\*+|\*+$/g, '').trim();
-                    if (cleanSection && !/^(FILMES|SERIES)$/i.test(cleanSection)) {
-                        sectionGroup = cleanSection;
-                    }
-                    continue;
-                }
-                if (line.startsWith('#EXTINF:')) {
-                    const comma = line.lastIndexOf(',');
-                    const grp = (line.match(/group-title="([^"]*)"/i) || [])[1] || sectionGroup || 'General';
-                    const rawName = comma !== -1 ? line.slice(comma + 1).trim() : 'Canal';
-                    const finalName = sectionGroup && /^Episodio\s+\d+/i.test(rawName) ? `${sectionGroup} • ${rawName}` : rawName;
-                    meta = { name: finalName, category: grp };
-                } else if (/^https?:\/\//i.test(line)) {
-                    out.push({ name: meta ? meta.name : 'Canal', category: meta ? meta.category : (sectionGroup || 'General'), url: line });
-                    meta = null;
-                }
-            }
-            return out;
-        }
-
-        async function integrateEntries(entries) {
-            const existing = new Set(state.channels.map(c => (c.url || '').trim()));
-            let added = 0;
-            for (const e of entries) {
-                if (!e.url || existing.has(e.url)) continue;
-                existing.add(e.url);
-                state.channels.push({
-                    id: state.channels.length + 1,
-                    num: String(state.channels.length + 1).padStart(4, '0'),
-                    name: e.name,
-                    category: e.category || 'General',
-                    logo: '',
-                    program: `En vivo • ${e.category || 'General'}`,
-                    nextProgram: '24/7',
-                    timeSlot: '24/7',
-                    progress: 50,
-                    url: e.url
-                });
-                added++;
-            }
-            await persistCatalog();
-            refreshUI();
-            return added;
-        }
-
         async function importM3UFromUrl(overrideUrl) {
-            const url = (overrideUrl || document.getElementById('m3uUrlInput').value || '').trim();
+            const url = (overrideUrl || document.getElementById('m3uUrlInput')?.value || '').trim();
             if (!url) return showToast('Ingresa una URL M3U.');
             showToast('Integrando lista M3U...');
             try {
-                const txt = await fetchTextWithCorsFallback(url);
-                const entries = parseM3UEntries(txt);
-                const added = await integrateEntries(entries);
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('HTTP');
+                const added = await integrateEntries(parseM3UEntries(await res.text()));
+                refreshUI();
+                renderAdminChannelsList();
                 showToast(`✅ Integrados +${added} canales nuevos`);
             } catch (_) {
-                showToast('No se pudo descargar la lista por CORS.');
+                showToast('No se pudo descargar la lista por CORS o red.');
             }
-        }
-
-        async function integrateAllPresets() {
-            if (isIntegratingAll) return;
-            isIntegratingAll = true;
-
-            const btn = document.getElementById('integrateAllBtn');
-            const wrap = document.getElementById('integrateAllProgressWrap');
-            const bar = document.getElementById('integrateAllBar');
-            const statusEl = document.getElementById('integrateAllStatusLabel');
-            const statsEl = document.getElementById('integrateAllStatsLabel');
-
-            if (btn) btn.disabled = true;
-            if (wrap) wrap.classList.remove('hidden');
-
-            const total = PRESET_M3U_LISTS.length;
-            let completed = 0;
-            let okLists = 0;
-            let failLists = 0;
-            let totalAdded = 0;
-
-            const existingUrls = new Set(state.channels.map(c => (c.url || '').trim()).filter(Boolean));
-            const batchEntries = [];
-
-            const updateProgress = (currentName) => {
-                const pct = Math.round((completed / total) * 100);
-                if (bar) bar.style.width = pct + '%';
-                if (statusEl) statusEl.textContent = `Integrando: ${currentName} (+${totalAdded} nuevos)`;
-                if (statsEl) statsEl.textContent = `${completed}/${total} listas`;
-            };
-
-            updateProgress('Iniciando...');
-
-            // Procesar en lotes de 4 para no saturar proxies ni congelar la TV
-            const concurrency = 4;
-            let idx = 0;
-
-            async function worker() {
-                while (idx < total) {
-                    const preset = PRESET_M3U_LISTS[idx++];
-                    updateProgress(preset.name);
-                    try {
-                        const txt = await fetchTextWithCorsFallback(preset.url);
-                        const entries = parseM3UEntries(txt);
-                        if (!entries.length) {
-                            failLists++;
-                        } else {
-                            let listAdded = 0;
-                            for (const e of entries) {
-                                const cleanUrl = (e.url || '').trim();
-                                if (!cleanUrl || existingUrls.has(cleanUrl)) continue;
-                                existingUrls.add(cleanUrl);
-                                batchEntries.push({
-                                    name: e.name || preset.name,
-                                    category: e.category || preset.name,
-                                    url: cleanUrl
-                                });
-                                listAdded++;
-                            }
-                            totalAdded += listAdded;
-                            okLists++;
-                        }
-                    } catch (_) {
-                        failLists++;
-                    }
-                    completed++;
-                    updateProgress(preset.name);
-                }
-            }
-
-            await Promise.all(Array.from({ length: Math.min(concurrency, total) }, worker));
-
-            if (batchEntries.length > 0) {
-                for (const e of batchEntries) {
-                    state.channels.push({
-                        id: state.channels.length + 1,
-                        num: String(state.channels.length + 1).padStart(4, '0'),
-                        name: e.name,
-                        category: e.category || 'General',
-                        logo: '',
-                        program: `En vivo • ${e.category || 'General'}`,
-                        nextProgram: '24/7',
-                        timeSlot: '24/7',
-                        progress: 50,
-                        url: e.url
-                    });
-                }
-                await persistCatalog();
-                refreshUI();
-            }
-
-            if (btn) btn.disabled = false;
-            isIntegratingAll = false;
-            setTimeout(() => {
-                if (wrap && !isIntegratingAll) wrap.classList.add('hidden');
-            }, 4000);
-
-            showToast(`⚡ Listas integradas: +${totalAdded} canales (${okLists} OK, ${failLists} sin respuesta)`);
         }
 
         function handleM3UFileUpload(e) {
@@ -1887,120 +1194,47 @@ https://zoomoo-samsungau.amagi.tv/playlist.m3u8`;
             const reader = new FileReader();
             reader.onload = async (ev) => {
                 const added = await integrateEntries(parseM3UEntries(String(ev.target.result || '')));
+                refreshUI();
+                renderAdminChannelsList();
                 showToast(`✅ Archivo integrado: +${added} canales nuevos`);
                 e.target.value = '';
             };
             reader.readAsText(file);
         }
 
-        async function scanAndCleanChannels() {
-            if (isScanning) return;
-            isScanning = true;
-            ensureAnnouncementChannelFirst();
-            const wrap = document.getElementById('scanProgressWrap');
-            const bar = document.getElementById('scanBar');
-            const stats = document.getElementById('scanStatsLabel');
-            wrap.classList.remove('hidden');
-
-            const ann = state.channels[0];
-            const candidates = state.channels.slice(1);
-            const good = [ann];
-            let done = 0;
-
-            const checkUrl = async (url) => {
-                const cleanUrl = String(url || '').trim();
-                if (!cleanUrl || failedChannelUrls.has(cleanUrl)) return false;
-
-                const tryRequest = async (method, headers) => {
-                    const ctrl = new AbortController();
-                    const t = setTimeout(() => ctrl.abort(), 4500);
-                    try {
-                        const res = await fetch(cleanUrl, {
-                            method,
-                            headers,
-                            cache: 'no-store',
-                            mode: 'cors',
-                            signal: ctrl.signal
-                        });
-                        clearTimeout(t);
-                        if (!res.ok) return false;
-                        if (method === 'GET') {
-                            const txt = await res.text();
-                            if (cleanUrl.toLowerCase().includes('.m3u8') && !txt.includes('#EXTM3U')) {
-                                return false;
-                            }
-                        }
-                        return true;
-                    } catch (_) {
-                        clearTimeout(t);
-                        return false;
-                    }
-                };
-
-                // Exigir respuesta CORS válida (no opaque) para evitar canales bloqueados o caídos
-                if (await tryRequest('HEAD')) return true;
-                return await tryRequest('GET', { Range: 'bytes=0-2048' });
-            };
-
-            const concurrency = 8;
-            let idx = 0;
-            async function worker() {
-                while (idx < candidates.length) {
-                    const ch = candidates[idx++];
-                    const ok = await checkUrl(ch.url);
-                    if (ok) {
-                        good.push(ch);
-                    } else if (ch && ch.url) {
-                        failedChannelUrls.add(String(ch.url).trim());
-                    }
-                    done++;
-                    const pct = Math.round((done / candidates.length) * 100);
-                    bar.style.width = pct + '%';
-                    stats.textContent = `${done}/${candidates.length}`;
-                }
-            }
-            await Promise.all(Array.from({ length: Math.min(concurrency, candidates.length) }, worker));
-
-            const removed = state.channels.length - good.length;
-            state.channels = good;
-            await persistCatalog();
-            refreshUI();
-            wrap.classList.add('hidden');
-            isScanning = false;
-            showToast(`🩺 Escáner listo: ${good.length} buenos, ${removed} eliminados (incl. CORS/caídos).`);
-        }
-
         async function deleteChannelById(id) {
             if (id === 1) return showToast('El canal #0001 de anuncios no se puede borrar.');
             state.channels = state.channels.filter(c => c.id !== id);
-            await persistCatalog();
+            ensureAnnouncementChannelFirst();
+            await saveToDB('channels', state.channels);
             refreshUI();
+            renderAdminChannelsList();
         }
 
         function renderAdminChannelsList() {
             const list = document.getElementById('adminChannelsList');
-            if (!list) return;
             const countEl = document.getElementById('adminChannelsCount');
+            if (!list) return;
             if (countEl) countEl.textContent = String(state.channels.length);
             list.innerHTML = '';
-            state.channels.slice(0, 80).forEach(ch => {
+            state.channels.slice(0, 120).forEach(ch => {
                 const row = document.createElement('div');
-                row.className = 'flex items-center justify-between gap-2 bg-black/30 rounded-xl px-3 py-2';
-                row.innerHTML = `<div class="text-xs font-bold text-white truncate">${escapeHtml(ch.num)} • ${escapeHtml(ch.name)}</div>${ch.id === 1 ? '<span class="text-[10px] text-orange-300 font-bold">FIJO</span>' : `<button onclick="deleteChannelById(${ch.id})" class="px-2 py-1 rounded-lg bg-red-500/20 text-red-300 text-[11px] font-bold">Borrar</button>`}`;
+                row.className = 'flex items-center justify-between gap-2 bg-black/30 border border-white/5 rounded-xl px-3 py-2';
+                row.innerHTML = `<div class="text-xs font-bold text-white truncate">${escapeHtml(ch.num)} • ${escapeHtml(ch.name)}</div>${ch.id === 1 ? '<span class="text-[10px] text-orange-300 font-bold shrink-0">FIJO</span>' : `<button type="button" onclick="deleteChannelById(${ch.id})" class="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/35 text-red-300 text-[11px] font-bold shrink-0">Borrar</button>`}`;
                 list.appendChild(row);
             });
         }
 
         async function adminAddSingleMovie() {
-            const title = document.getElementById('admMvTitle').value.trim();
-            const genre = document.getElementById('admMvGenre').value.trim() || 'Anime';
-            const year = document.getElementById('admMvYear').value.trim() || '2026';
-            const url = document.getElementById('admMvUrl').value.trim();
-            const synopsis = document.getElementById('admMvSynopsis').value.trim() || 'Disponible en RACEIKEL.TV';
+            const title = (document.getElementById('admMvTitle')?.value || '').trim();
+            const genre = (document.getElementById('admMvGenre')?.value || '').trim() || 'Anime';
+            const year = (document.getElementById('admMvYear')?.value || '').trim() || '2026';
+            const url = (document.getElementById('admMvUrl')?.value || '').trim();
             if (!title || !url) return showToast('Ingresa título y URL.');
-            state.movies.unshift({ id: 'mv_' + Date.now(), title, genre, year, url, synopsis, gradient: 'from-orange-900 to-slate-900' });
-            await persistCatalog();
+            state.movies.unshift({ id: 'mv_' + Date.now(), title, genre, year, url, gradient: 'from-orange-900 to-slate-900' });
+            await saveToDB('movies', state.movies);
             refreshUI();
+            renderAdminMoviesList();
             showToast('✅ Título agregado');
         }
 
@@ -2010,35 +1244,77 @@ https://zoomoo-samsungau.amagi.tv/playlist.m3u8`;
             list.innerHTML = '';
             state.movies.forEach(mv => {
                 const row = document.createElement('div');
-                row.className = 'flex items-center justify-between gap-2 bg-black/30 rounded-xl px-3 py-2';
+                row.className = 'flex items-center justify-between gap-2 bg-black/30 border border-white/5 rounded-xl px-3 py-2';
                 row.innerHTML = `<div class="text-xs font-bold text-white truncate">${escapeHtml(mv.title)} (${escapeHtml(mv.genre)})</div>`;
                 list.appendChild(row);
             });
         }
 
-        function confirmClearDatabase() {
-            const m = document.getElementById('confirmClearModal');
-            m.classList.remove('hidden'); m.classList.add('flex');
-        }
-        function closeConfirmClearModal() {
-            const m = document.getElementById('confirmClearModal');
-            m.classList.add('hidden'); m.classList.remove('flex');
-        }
-        async function executeClearDatabase() {
-            state.channels = DEFAULT_CHANNELS.map(c => ({ ...c }));
-            state.movies = DEFAULT_MOVIES.map(m => ({ ...m }));
-            state.favorites = [];
-            await persistCatalog();
-            closeConfirmClearModal();
+        async function integrateAllPresets() {
+            const wrap = document.getElementById('integrateAllProgressWrap');
+            const bar = document.getElementById('integrateAllBar');
+            const label = document.getElementById('integrateAllStatusLabel');
+            const stats = document.getElementById('integrateAllStatsLabel');
+            wrap.classList.remove('hidden');
+            let added = await integrateEntries(parseM3UEntries(AMAGI_STARTER_M3U));
+            for (let i = 0; i < PRESET_M3U_LISTS.length; i++) {
+                const p = PRESET_M3U_LISTS[i];
+                label.textContent = `Integrando ${p.name}...`;
+                try {
+                    const res = await fetch(p.url);
+                    if (res.ok) added += await integrateEntries(parseM3UEntries(await res.text()));
+                } catch (_) {}
+                const pct = Math.round(((i + 1) / PRESET_M3U_LISTS.length) * 100);
+                bar.style.width = pct + '%';
+                stats.textContent = `${i + 1}/${PRESET_M3U_LISTS.length}`;
+            }
             refreshUI();
-            selectChannelById(state.channels[0].id);
-            showToast('🗑 Base de datos restaurada');
+            renderAdminChannelsList();
+            showToast(`⚡ Listas integradas: +${added} canales`);
+        }
+
+        async function scanAndCleanChannels() {
+            ensureAnnouncementChannelFirst();
+            const kept = [state.channels[0]];
+            for (const ch of state.channels.slice(1)) {
+                if (failedChannelUrls.has(ch.url)) continue;
+                try {
+                    const ctrl = new AbortController();
+                    const t = setTimeout(() => ctrl.abort(), 3500);
+                    const res = await fetch(ch.url, { mode: 'cors', signal: ctrl.signal });
+                    clearTimeout(t);
+                    if (res.ok) kept.push(ch);
+                } catch (_) {}
+            }
+            const removed = state.channels.length - kept.length;
+            state.channels = kept;
+            await saveToDB('channels', state.channels);
+            refreshUI();
+            renderAdminChannelsList();
+            showToast(`🩺 Escáner listo: ${kept.length} activos, ${removed} eliminados`);
+        }
+
+        async function resetToDefaults() {
+            state.channels = [{ ...ANNOUNCEMENT_DEFAULT }];
+            state.favorites = [];
+            await integrateEntries(parseM3UEntries(AMAGI_STARTER_M3U));
+            refreshUI();
+            renderAdminChannelsList();
+            showToast('🗑 Catálogo restaurado');
         }
 
         async function init() {
             setupPWAManifest();
+            const prof = detectInstallProfile();
+            const badge = document.getElementById('deviceProfileBadge');
+            if (badge) badge.textContent = prof.label;
+            const updateClock = () => {
+                const el = document.getElementById('liveClock');
+                if (el) el.textContent = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            };
             updateClock();
             setInterval(updateClock, 30000);
+
             try {
                 await openIndexedDB();
                 const ch = await loadFromDB('channels');
@@ -2049,7 +1325,6 @@ https://zoomoo-samsungau.amagi.tv/playlist.m3u8`;
                 if (Array.isArray(fav)) state.favorites = fav;
             } catch (_) {}
 
-            ensureAnnouncementChannelFirst();
             await integrateEntries(parseM3UEntries(AMAGI_STARTER_M3U));
             refreshUI();
             if (state.channels.length) selectChannelById(state.channels[0].id);
